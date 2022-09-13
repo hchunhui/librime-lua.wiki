@@ -208,10 +208,10 @@ end
 
 完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_segmentor` 构造与析构时调用。
 
-### 对象接口
+## 对象接口
 librime-lua 封装了 librime C++ 对象到 lua 中供脚本访问。此部分文档待整理。
 
-#### KeyEvent
+### KeyEvent
 
 按键事件对象。
 
