@@ -262,8 +262,8 @@ get_preedit
 is_composing
 has_menu
 get_selected_candidate
-push_input(text) | text： String | | 插入指定的text编码字符串
-pop_input(num) | num：Integer | Boolean | 删除num指定数量的编码字符串
+push_input(text) | text：string | | 插入指定的text编码字符串
+pop_input(num) | num：number | boolean | 删除num指定数量的编码字符串
 delete_input
 clear | | | 清空正在输入的编码字符串
 select
@@ -281,6 +281,59 @@ set_property
 get_property
 clear_transient_options
 
+### Schema
+
+方案。可以通过 `env.engine.schema` 获得。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+schema_id | string | 方案编号
+schema_name | string | 方案名称
+config | Config | 方案配置
+page_size | number | 每页候选词数
+select_keys | 
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+
+### Config
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+load_from_file
+save_to_file
+is_null
+is_value
+is_list
+is_map
+get_bool
+get_int
+get_double
+get_string(conf_id) | conf_id：string |  string | 根据配置编号conf_id获取配置字符串值
+set_bool
+set_int
+set_double
+set_string
+get_item
+set_item
+get_value
+get_list
+get_map
+set_value
+set_list
+set_map
+get_list_size
 
 ### KeyEvent
 
@@ -292,19 +345,19 @@ clear_transient_options
 
 属性名 | 类型 | 解释
 --- | --- | ---
-keycode | Integer | 按键值
+keycode | number | 按键值
 modifier | | 
 
 方法：
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-shift | | Boolean | 触发事件时，是否被按压
-ctrl | | Boolean | 触发事件时，是否被按压
-alt | | Boolean | 触发事件时，是否被按压
-caps <br> （CapsLk） | | Boolean |
-super | | Boolean |
-release | | Boolean | 当事件为“release”时为 true，否则为 false
-repr <br> （representation） | | String | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
-eq(key) <br> （equal） | key：KeyEvent | Boolean | 两个 KeyEvent 是否“相等”
-lt(key) <br> （less than） | key：KeyEvent | Boolean | 对象小于参数时为 true
+shift | | boolean | 触发事件时，是否被按压
+ctrl | | boolean | 触发事件时，是否被按压
+alt | | boolean | 触发事件时，是否被按压
+caps <br> （CapsLk） | | boolean |
+super | | boolean |
+release | | boolean | 当事件为“release”时为 true，否则为 false
+repr <br> （representation） | | string | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
+eq(key) <br> （equal） | key：KeyEvent | boolean | 两个 KeyEvent 是否“相等”
+lt(key) <br> （less than） | key：KeyEvent | boolean | 对象小于参数时为 true
