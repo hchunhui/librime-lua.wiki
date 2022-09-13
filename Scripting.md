@@ -361,3 +361,55 @@ release | | boolean | 当事件为“release”时为 true，否则为 false
 repr <br> （representation） | | string | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
 eq(key) <br> （equal） | key：KeyEvent | boolean | 两个 KeyEvent 是否“相等”
 lt(key) <br> （less than） | key：KeyEvent | boolean | 对象小于参数时为 true
+
+### KeySequence
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+parse
+repr
+toKeyEvent
+
+### log
+
+记录日志到日志文件
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+info
+warning
+error
+
+### rime_api
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_rime_version | | string | librime 版本
+get_shared_data_dir | | string | 程序目录\data
+get_user_data_dir | | string | 用户目录
+get_sync_dir | | string | 用户资料同步目录
+get_distribution_name | | string | 如：“小狼毫”
+get_distribution_code_name | | string | 如：“Weasel”
+get_distribution_version | | string | 发布版本号
+get_user_id
