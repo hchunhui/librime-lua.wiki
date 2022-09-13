@@ -211,6 +211,77 @@ end
 ## 对象接口
 librime-lua 封装了 librime C++ 对象到 lua 中供脚本访问。此部分文档待整理。
 
+### Engine
+
+可通过 `env.engine` 获得。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+schema | 
+context | Context | 
+active_engine | 
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+process_key
+compose
+commit_text
+apply_schema
+
+### Context
+
+可通过 `env.engine.context` 获得。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+composition
+input | string | 正在输入的编码字符串
+caret_pos
+commit_notifier
+select_notifier
+update_notifier
+delete_notifier
+option_update_notifier
+property_update_notifier
+unhandled_key_notifier
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+commit
+get_commit_text
+get_script_text
+get_preedit
+is_composing
+has_menu
+get_selected_candidate
+push_input(text) | text： String | | 插入指定的text编码字符串
+pop_input(num) | num：Integer | Boolean | 删除num指定数量的编码字符串
+delete_input
+clear | | | 清空正在输入的编码字符串
+select
+confirm_current_selection
+delete_current_selection
+confirm_previous_selection
+reopen_previous_selection
+clear_previous_segment
+reopen_previous_segment
+clear_non_confirmed_composition
+refresh_non_confirmed_composition
+set_option
+get_option
+set_property
+get_property
+clear_transient_options
+
+
 ### KeyEvent
 
 按键事件对象。
