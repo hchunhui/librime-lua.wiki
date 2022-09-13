@@ -211,3 +211,29 @@ end
 ### 对象接口
 librime-lua 封装了 librime C++ 对象到 lua 中供脚本访问。此部分文档待整理。
 
+#### KeyEvent
+
+按键事件对象。
+
+> 当产生按键事件时（或触发“release”事件时），会触发 processor，此时 KeyEvent 会被作为第一个参数传递给已注册的 lua_processor。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+keycode | Integer | 按键值
+modifier | | 
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+shift | | Boolean | 触发事件时，是否被按压
+ctrl | | Boolean | 触发事件时，是否被按压
+alt | | Boolean | 触发事件时，是否被按压
+caps | | Boolean |
+super | | Boolean |
+release | | Boolean | 当事件为“release”时为 true，否则为 false
+repr <br> （representation） | | String | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
+eq(key) <br> （equal） | key：KeyEvent | Boolean | 两个 KeyEvent 是否“相等”
+lt(key) <br> （less than） | key：KeyEvent | Boolean | 对象小于参数时为 true
