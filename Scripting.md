@@ -231,7 +231,7 @@ modifier | |
 shift | | Boolean | 触发事件时，是否被按压
 ctrl | | Boolean | 触发事件时，是否被按压
 alt | | Boolean | 触发事件时，是否被按压
-caps | | Boolean |
+caps <br> （CapsLk） | | Boolean |
 super | | Boolean |
 release | | Boolean | 当事件为“release”时为 true，否则为 false
 repr <br> （representation） | | String | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
