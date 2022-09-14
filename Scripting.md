@@ -402,6 +402,12 @@ toSegmentation
 
 候选词
 
+构造方法：`Candidate(type, start, end, quality)`
+1. type: 标识
+1. start: 分词开始
+1. end: 分词结束
+1. quality: 权重
+
 属性：
 
 属性名 | 类型 | 解释
@@ -426,7 +432,30 @@ to_shadow_candidate
 to_uniquified_candidate
 append
 
+### SimpleCandidate
+
+### ShadowCandidate
+
+<https://github.com/hchunhui/librime-lua/pull/162>
+
+ShadowCandidate(cand,type,text,comment)類似 simplifier 的作法
+
+构造方法：`ShadowCandidate(cand, type, text, comment, inherit_comment)`
+1. cand
+1. type
+1. text
+1. comment
+1. inherit_comment: （可选）
+
+### UniquifiedCandidate
+
+<https://github.com/hchunhui/librime-lua/pull/162>
+
+UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
+
 ### Segment
+
+分词片段。触发 translator 时作为第二个参数传递给注册好的 lua_translator。
 
 属性：
 
