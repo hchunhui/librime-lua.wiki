@@ -339,7 +339,7 @@ get_list_size
 
 按键事件对象。
 
-> 当产生按键事件时（或触发“release”事件时），会触发 processor，此时 KeyEvent 会被作为第一个参数传递给已注册的 lua_processor。
+> 当按键被按下、释放（release）、保持时均会产生按键事件（KeyEvent），触发 processor，此时 KeyEvent 会被作为第一个参数传递给已注册的 lua_processor。
 
 属性：
 
