@@ -430,6 +430,12 @@ append
 
 记录日志到日志文件
 
+日志位置：<https://github.com/rime/home/wiki/RimeWithSchemata#%E9%97%9C%E6%96%BC%E8%AA%BF%E8%A9%A6>
++ 【中州韻】 `/tmp/rime.ibus.*`
++ 【小狼毫】 `%TEMP%\rime.weasel.*`
++ 【鼠鬚管】 `$TMPDIR/rime.squirrel.*`
++ 各發行版的早期版本 `用戶資料夾/rime.log`
+
 属性：
 
 属性名 | 类型 | 解释
