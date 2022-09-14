@@ -406,14 +406,14 @@ toSegmentation
 
 属性名 | 类型 | 解释
 --- | --- | ---
-type
-start
-_start
-_end
-quality | number |
-text | string | 
-comment | string |
-preedit
+type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified”
+start | number |
+_start | number |
+_end | number | 
+quality | number | 结果展示排名权重
+text | string | 候选词内容
+comment | string | 
+preedit | string | 得到当前候选词的编码
 
 方法：
 
