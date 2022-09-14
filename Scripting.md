@@ -408,8 +408,8 @@ toSegmentation
 --- | --- | ---
 type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified”
 start | number |
-_start | number |
-_end | number | 
+_start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 start=2
+_end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 start=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
 comment | string | 
