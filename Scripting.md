@@ -426,6 +426,33 @@ to_shadow_candidate
 to_uniquified_candidate
 append
 
+### Segment
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+status
+start
+_start
+_end
+length
+tags
+menu
+selected_index
+prompt
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+clear
+close
+reopen
+has_tag
+get_candidate_at
+get_selected_candidate
+
 ### log
 
 记录日志到日志文件
