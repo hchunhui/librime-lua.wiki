@@ -234,13 +234,15 @@ apply_schema
 
 ### Context
 
+输入编码上下文
+
 可通过 `env.engine.context` 获得。
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | --- 
-composition
+composition | Composition | 
 input | string | 正在输入的编码字符串
 caret_pos
 commit_notifier
@@ -255,13 +257,13 @@ unhandled_key_notifier
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-commit
+commit | | | 上屏选中的候选词
 get_commit_text
 get_script_text
 get_preedit
-is_composing
-has_menu
-get_selected_candidate
+is_composing | | boolean | 是否有未上屏的编码
+has_menu | | boolean | 是否有候选词（选项菜单）
+get_selected_candidate | | Candidate | 返回选中的候选词
 push_input(text) | text: string | | 插入指定的text编码字符串
 pop_input(num) | num: number | boolean | 删除num指定数量的编码字符串
 delete_input
@@ -376,6 +378,53 @@ lt(key) <br> （less than） | key: KeyEvent | boolean | 对象小于参数时�
 parse
 repr
 toKeyEvent
+
+### Composition
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+empty
+back
+pop_back
+push_back
+has_finished_composition
+get_prompt
+toSegmentation
+
+### Candidate
+
+候选词
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+type
+start
+_start
+_end
+quality | number |
+text | string | 
+comment | string |
+preedit
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_dynamic_type
+get_genuine
+get_genuines
+to_shadow_candidate
+to_uniquified_candidate
+append
 
 ### log
 
