@@ -229,7 +229,7 @@ active_engine |
 --- | --- | --- | ---
 process_key
 compose
-commit_text
+commit_text(text) | text: string | | 上屏 text 字符串
 apply_schema
 
 ### Context
@@ -262,8 +262,8 @@ get_preedit
 is_composing
 has_menu
 get_selected_candidate
-push_input(text) | text：string | | 插入指定的text编码字符串
-pop_input(num) | num：number | boolean | 删除num指定数量的编码字符串
+push_input(text) | text: string | | 插入指定的text编码字符串
+pop_input(num) | num: number | boolean | 删除num指定数量的编码字符串
 delete_input
 clear | | | 清空正在输入的编码字符串
 select
@@ -320,7 +320,7 @@ is_map
 get_bool
 get_int
 get_double
-get_string(conf_id) | conf_id：string |  string | 根据配置编号conf_id获取配置字符串值
+get_string(conf_id) | conf_id: string |  string | 根据配置编号conf_id获取配置字符串值
 set_bool
 set_int
 set_double
@@ -359,8 +359,8 @@ caps <br> （CapsLk） | | boolean |
 super | | boolean |
 release | | boolean | 当事件为“release”时为 true，否则为 false
 repr <br> （representation） | | string | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
-eq(key) <br> （equal） | key：KeyEvent | boolean | 两个 KeyEvent 是否“相等”
-lt(key) <br> （less than） | key：KeyEvent | boolean | 对象小于参数时为 true
+eq(key) <br> （equal） | key: KeyEvent | boolean | 两个 KeyEvent 是否“相等”
+lt(key) <br> （less than） | key: KeyEvent | boolean | 对象小于参数时为 true
 
 ### KeySequence
 
