@@ -304,6 +304,8 @@ select_keys |
 
 ### Config
 
+（方案的）配置。可以通过 `env.engine.schema.config` 获得
+
 属性：
 
 属性名 | 类型 | 解释
