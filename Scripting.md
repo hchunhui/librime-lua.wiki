@@ -345,7 +345,47 @@ get_list_size
 
 属性名 | 类型 | 解释
 --- | --- | --- 
-size
+size | number
+type | string | 如：“kList”
+element | kList | 
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_at(index) | index: number <br> （下标从0开始）| ConfigItem |
+get_value_at(index) | index: number <br> （下标从0开始）| ConfigValue | 
+set_at
+append
+insert
+clear
+empty
+resize
+
+### ConfigItem
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+type
+empty
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_value
+get_list
+get_map
+
+### ConfigValue
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+value
 type
 element
 
@@ -353,14 +393,14 @@ element
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_at
-get_value_at
-set_at
-append
-insert
-clear
-empty
-resize
+get_bool
+get_int
+get_double
+set_bool
+set_int
+set_double
+get_string
+set_string
 
 ### KeyEvent
 
@@ -450,7 +490,7 @@ preedit | string | 得到当前候选词的编码
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_dynamic_type
+get_dynamic_type | | string | 
 get_genuine
 get_genuines
 to_shadow_candidate
