@@ -317,14 +317,14 @@ select_keys |
 --- | --- | --- | ---
 load_from_file
 save_to_file
-is_null
+is_null(conf_path) | conf_path: string | 
 is_value
-is_list
+is_list(conf_path) | conf_path: string | 
 is_map
 get_bool
 get_int
 get_double
-get_string(conf_id) | conf_id: string |  string | 根据配置编号conf_id获取配置字符串值
+get_string(conf_path) | conf_path: string |  string | 根据配置路径 conf_path 获取配置的字符串值
 set_bool
 set_int
 set_double
@@ -332,12 +332,35 @@ set_string
 get_item
 set_item
 get_value
-get_list
+get_list(conf_path) | conf_path: string | ConfigList | 
 get_map
 set_value
 set_list
 set_map
 get_list_size
+
+### ConfigList
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+size
+type
+element
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_at
+get_value_at
+set_at
+append
+insert
+clear
+empty
+resize
 
 ### KeyEvent
 
