@@ -547,6 +547,52 @@ has_tag
 get_candidate_at
 get_selected_candidate
 
+### ReverseDb
+
+反查
+
+构造方法：`ReverseDb(file_name)`
+1. file_name: 反查字典文件路径。 如: `build/terra_pinyin.reverse.bin`
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+lookup | 
+
+### ReverseLookup
+
+构造方法：`ReverseLookup(dict_name)`
+1. dict_name: 字典名。 如: `luna_pinyin`
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+lookup(key) | string | string | 如：`ReverseLookup("luna_pinyin"):lookup( "百" ) == "bai bo"`
+lookup_stems(key) | 
+
+### Component
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+Processor | | | 如：`Component.Processor(env.engine,"","ascii_composer")`
+Segmentor
+Translator
+Filter
+
 ### log
 
 记录日志到日志文件
