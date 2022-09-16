@@ -201,7 +201,7 @@ end
 
 ```
 
-简化形式是 lua function，此函数即为 segmentor 的工作函数。返回值为bool。
+简化形式是 lua function，此函数即为 segmentor 的工作函数。返回值为bool（true: 交由下一个segmentor处理；false: 终止segmentors处理流程）。
 参数：
 - `segmentation`：`Segmentation` 对象。
 - `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
@@ -518,9 +518,40 @@ ShadowCandidate(cand,type,text,comment)類似 simplifier 的作法
 
 UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
 
+### Segmentation
+
+作为第一个参数传入以注册的 lua_segmentor。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+input | string | 编辑中的输入原始编码（未preedit）
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+empty
+back
+pop_back
+reset_length
+add_segment(seg) | seg: Segment | | 添加 Segment
+forward
+trim
+has_finished_segmentation | | boolean |
+get_current_start_position | | number |
+get_current_end_position | | number |
+get_current_segment_length | | number |
+get_confirmed_position | | number | 
+
 ### Segment
 
 分词片段。触发 translator 时作为第二个参数传递给注册好的 lua_translator。
+
+构造方法：`Segment(start_pos, end_pos)`
+1. start_pos: 开始下标
+2. end_pos: 结束下标
 
 属性：
 
@@ -531,10 +562,10 @@ start
 _start
 _end
 length
-tags
+tags | Set | 标签
 menu
 selected_index
-prompt
+prompt | string | 输入编码旁的提示字符串
 
 方法：
 
@@ -546,6 +577,44 @@ reopen
 has_tag
 get_candidate_at
 get_selected_candidate
+
+### Set
+
+构造方法：`Set(table)`
+1. table: 列表
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+empty
+__index
+__add
+__sub
+__mul
+__set
+
+### Menu
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+add_translation
+prepare
+get_candidate_at
+candidate_count
+empty
 
 ### ReverseDb
 
