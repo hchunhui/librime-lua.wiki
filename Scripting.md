@@ -333,11 +333,33 @@ get_item
 set_item
 get_value
 get_list(conf_path) | conf_path: string | ConfigList | 
-get_map
+get_map(conf_path) | conf_path: string | ConfigMap | 
 set_value
 set_list
 set_map
 get_list_size
+
+### ConfigMap
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+size | number | 
+type | string | 如：“kMap”
+element |  
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+set
+get
+get_value
+has_key
+clear
+empty | | boolean | 
+keys | | table | 
 
 ### ConfigList
 
@@ -345,9 +367,9 @@ get_list_size
 
 属性名 | 类型 | 解释
 --- | --- | --- 
-size | number
+size | number |
 type | string | 如：“kList”
-element | kList | 
+element |  
 
 方法：
 
