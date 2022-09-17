@@ -319,7 +319,7 @@ load_from_file
 save_to_file
 is_null(conf_path) | conf_path: string | 
 is_value
-is_list(conf_path) | conf_path: string | 
+is_list(conf_path) | conf_path: string | boolean | 1. 存在且为 ConfigList 返回 true <br> 2. 存在且不为 ConfigList 返回 false <br> 3. 不存在返回 true ⚠️
 is_map
 get_bool
 get_int
@@ -332,8 +332,8 @@ set_string
 get_item
 set_item
 get_value
-get_list(conf_path) | conf_path: string | ConfigList | 
-get_map(conf_path) | conf_path: string | ConfigMap | 
+get_list(conf_path) | conf_path: string | ConfigList | 不存在或不为 ConfigList 时返回 nil
+get_map(conf_path) | conf_path: string | ConfigMap | 不存在或不为 ConfigMap 时返回 nil
 set_value
 set_list
 set_map
@@ -354,9 +354,9 @@ element |
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
 set
-get
-get_value
-has_key
+get_at(key) | key: string | ConfigItem |
+get_value_at(key) | key: string | ConfigValue | 
+has_key | | boolean | 
 clear
 empty | | boolean | 
 keys | | table | 
