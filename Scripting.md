@@ -244,14 +244,14 @@ apply_schema
 --- | --- | --- 
 composition | Composition | 
 input | string | 正在输入的编码字符串
-caret_pos
-commit_notifier
-select_notifier
-update_notifier
-delete_notifier
-option_update_notifier
-property_update_notifier
-unhandled_key_notifier
+caret_pos | number | 脱字符位置
+commit_notifier | Notifier | 
+select_notifier | Notifier | 
+update_notifier | Notifier | 
+delete_notifier | Notifier | 
+option_update_notifier | OptionUpdateNotifier | 选项改变通知，使用 connect 方法接收通知
+property_update_notifier | PropertyUpdateNotifier | 
+unhandled_key_notifier | KeyEventNotifier | 
 
 方法：
 
@@ -653,6 +653,11 @@ lookup_stems(key) |
 
 ### Component
 
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
 方法：
 
 方法名 | 参数 | 返回值 | 解释
@@ -661,6 +666,87 @@ Processor | | | 如：`Component.Processor(env.engine,"","ascii_composer")`
 Segmentor
 Translator
 Filter
+
+### Notifier
+
+接收通知
+
+通知类型：
+1. commit_notifier
+2. select_notifier
+3. update_notifier
+4. delete_notifier
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+connect(func) | func: function |
+
+e.g.
+```lua
+-- ctx: Context
+env.engine.context.commit_notifier:connect(function(ctx)
+  -- your code ...
+end)
+```
+
+### OptionUpdateNotifier
+
+同 Notifier
+
+e.g.
+```lua
+-- ctx: Context
+-- name: string
+env.engine.context.option_update_notifier:connect(function(ctx, name)
+  -- your code ...
+end)
+```
+
+### PropertyUpdateNotifier
+
+同 Notifier
+
+e.g.
+```lua
+-- ctx: Context
+-- name: string
+env.engine.context.property_update_notifier:connect(function(ctx, name)
+  -- your code ...
+end)
+```
+
+### KeyEventNotifier
+
+同 Notifier
+
+e.g.
+```lua
+-- ctx: Context
+-- key: KeyEvent
+env.engine.context.unhandled_key_notifier:connect(function(ctx, key)
+  -- your code ...
+end)
+```
+
+### Connection
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+disconnect
 
 ### log
 
