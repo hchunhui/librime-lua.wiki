@@ -520,30 +520,34 @@ UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
 
 ### Segmentation
 
+在分词处理流程 Segmentor 中存储 Segment 并把其传递给 Translator 进行下一步翻译处理。
+
 作为第一个参数传入以注册的 lua_segmentor。
+
+> librime 定义 - https://github.com/rime/librime/blob/5c36fb74ccdff8c91ac47b1c221bd7e559ae9688/src/segmentation.cc#L28
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | ---
-input | string | 编辑中的输入原始编码（未preedit）
+input | string | 完整的原始（未preedit）输入编码
 
 方法：
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-empty
-back
-pop_back
+empty | | boolean | 是否包含 Segment
+back | | Segment | 查看添加的 Segment 
+pop_back | | Segment | 查看最近添加的 Segment，并将其从 Segmentation 中移除
 reset_length
-add_segment(seg) | seg: Segment | | 添加 Segment
-forward
-trim
+add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment，仅将新 Segment.tags 合并入旧 Segment.tags）
+forward 
+trim | | | 清空其中的 Segment
 has_finished_segmentation | | boolean |
-get_current_start_position | | number |
-get_current_end_position | | number |
-get_current_segment_length | | number |
-get_confirmed_position | | number | 
+get_current_start_position | | number | 属性 input 中，当前处理的开始下标
+get_current_end_position | | number | 属性 input 中，当前处理的结束下标
+get_current_segment_length | | number | 当前处理中的属性 input 的长度（结束下标 - 开始下标）
+get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度
 
 ### Segment
 
