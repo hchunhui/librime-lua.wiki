@@ -354,8 +354,8 @@ element |
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
 set
-get_at(key) | key: string | ConfigItem |
-get_value_at(key) | key: string | ConfigValue | 
+get(key) | key: string | ConfigItem |
+get_value(key) | key: string | ConfigValue | 
 has_key | | boolean | 
 clear
 empty | | boolean | 
