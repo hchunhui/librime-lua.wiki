@@ -552,7 +552,7 @@ UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
 
 属性名 | 类型 | 解释
 --- | --- | ---
-input | string | 完整的原始（未preedit）输入编码
+input | string | 活动中的原始（未preedit）输入编码
 
 方法：
 
@@ -566,10 +566,19 @@ add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如�
 forward 
 trim | | | 清空其中的 Segment
 has_finished_segmentation | | boolean |
-get_current_start_position | | number | 属性 input 中，当前处理的开始下标
-get_current_end_position | | number | 属性 input 中，当前处理的结束下标
-get_current_segment_length | | number | 当前处理中的属性 input 的长度（结束下标 - 开始下标）
+get_current_start_position | | number | 
+get_current_end_position | | number | 
+get_current_segment_length | | number | 
 get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度
+
+e.g.
+```txt
+                         | 你hao‸a
+env.engine.context.input | "nihaoa"
+Segmentation.input       | "nihao"
+get_confirmed_position   | 2
+```
+
 
 ### Segment
 
