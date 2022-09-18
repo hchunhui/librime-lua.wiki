@@ -384,31 +384,14 @@ clear
 empty
 resize
 
-### ConfigItem
-
-属性：
-
-属性名 | 类型 | 解释
---- | --- | --- 
-type
-empty
-
-方法：
-
-方法名 | 参数 | 返回值 | 解释
---- | --- | --- | ---
-get_value
-get_list
-get_map
-
 ### ConfigValue
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | --- 
-value
-type
+value | string | 
+type | string | 如：“kScalar”
 element
 
 方法：
@@ -423,6 +406,23 @@ set_int
 set_double
 get_string
 set_string
+
+### ConfigItem
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | --- 
+type | string | 1. "kNull" <br> 2. "kScalar" <br> 3. "kList" <br> 4. "kMap"
+empty
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get_value | | | 当 type == "kScalar" 时使用
+get_list | | | 当 type == "kList" 时使用
+get_map | | | 当 type == "kMap" 时使用
 
 ### KeyEvent
 
