@@ -569,7 +569,7 @@ has_finished_segmentation | | boolean |
 get_current_start_position | | number | 
 get_current_end_position | | number | 
 get_current_segment_length | | number | 
-get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度
+get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127
 
 e.g.
 ```txt
@@ -592,7 +592,7 @@ get_confirmed_position   | 2
 
 属性名 | 类型 | 解释
 --- | --- | ---
-status
+status | string | 1. `kVoid` - （默认） <br> 2. `kGuess` <br> 3. `kSelected` - 大于此状态才会被视为选中 <br> 4. `kConfirmed`
 start
 _start
 _end
