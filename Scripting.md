@@ -311,14 +311,14 @@ e.g.
 ```lua
 local composition = env.engine.context.composition
 
--- 获得 Segment 对象
-local segment = composition:back()
-
--- 获得选中的候选词下标
-local selected_candidate_index = segment.selected_index
-
--- 获取 Menu 对象
 if(not composition:empty()) then
+  -- 获得 Segment 对象
+  local segment = composition:back()
+
+  -- 获得选中的候选词下标
+  local selected_candidate_index = segment.selected_index
+
+  -- 获取 Menu 对象
   local menu = segment.menu
 
   -- 获得（已加载）候选词数量
