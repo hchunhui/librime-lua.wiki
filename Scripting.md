@@ -157,9 +157,9 @@ end
 ```
 
 简化形式是 lua function，此函数即为 processor 的工作函数。返回值为整数：
-- 0 表示 `kRejected`
-- 1 表示 `kAccepted`
-- 2 表示 `kNoop`
+- 0 表示 `kRejected` 字符上屏，结束 processors 流程
+- 1 表示 `kAccepted` 字符不上屏，结束 processors 流程
+- 2 表示 `kNoop` 字符不上屏，交给下一个 processor
 
 参数：
 - `key_event`：`KeyEvent` 对象，为待处理的按键。
