@@ -234,7 +234,7 @@ apply_schema
 
 ### Context
 
-输入编码上下文
+输入编码上下文。
 
 可通过 `env.engine.context` 获得。
 
@@ -282,6 +282,49 @@ get_option
 set_property
 get_property
 clear_transient_options
+
+### Composition
+
+上下文组成的“作品”。（通过此对象，可间接获得“菜单menu”、“候选词candidate”、“片段segment”相关信息）
+
+可通过 `env.engine.context.composition` 获得。
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+empty | | boolean | 是否有候选词（是否有menu）
+back | | Segment | 获得 Segment 对象
+pop_back
+push_back
+has_finished_composition
+get_prompt | | string | 获得 Segment 的 prompt 字符串（prompt 为活动编码左边的字符串提示）
+toSegmentation
+
+
+e.g.
+```lua
+local composition = env.engine.context.composition
+
+-- 获得 Segment 对象
+local segment = composition:back()
+
+-- 获得选中的候选词下标
+local selected_candidate_index = segment.selected_index
+
+-- 获取 Menu 对象
+if(not composition:empty()) then
+  local menu = segment.menu
+
+  -- 获得（已加载）候选词数量
+  local loaded_candidate_count = menu:candidate_count()
+end
+```
 
 ### Schema
 
@@ -466,25 +509,6 @@ parse
 repr
 toKeyEvent
 
-### Composition
-
-属性：
-
-属性名 | 类型 | 解释
---- | --- | ---
-
-方法：
-
-方法名 | 参数 | 返回值 | 解释
---- | --- | --- | ---
-empty
-back
-pop_back
-push_back
-has_finished_composition
-get_prompt
-toSegmentation
-
 ### Candidate
 
 候选词
@@ -600,7 +624,7 @@ length
 tags | Set | 标签
 menu
 selected_index
-prompt | string | 输入编码旁的提示字符串
+prompt | string | 输入编码旁的提示字符串 <br> ![image](https://user-images.githubusercontent.com/18041500/190980054-7e944f5f-a381-4c73-ad6a-254a00c09e44.png)
 
 方法：
 
