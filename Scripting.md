@@ -523,7 +523,7 @@ toKeyEvent
 
 属性名 | 类型 | 解释
 --- | --- | ---
-type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified”
+type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. ...
 start | number |
 _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _start=2
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
@@ -536,7 +536,7 @@ preedit | string | 得到当前候选词的编码
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_dynamic_type | | string | 
+get_dynamic_type | | string | 1. "Phrase": Phrase <br> 2. "Simple": SimpleCandidate <br> 3. "Shadow": ShadowCandidate <br> 4. "Uniquified": UniquifiedCandidate <br> 5. "Other"
 get_genuine
 get_genuines
 to_shadow_candidate
