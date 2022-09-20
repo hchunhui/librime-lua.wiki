@@ -529,7 +529,7 @@ _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
-comment | string | 
+comment | string | ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
 preedit | string | 得到当前候选词的编码
 
 方法：
