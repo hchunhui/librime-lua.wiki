@@ -513,11 +513,12 @@ toKeyEvent
 
 候选词
 
-构造方法：`Candidate(type, start, end, quality)`
+构造方法：`Candidate(type, start, end, text, comment)`
 1. type: 标识
 1. start: 分词开始
 1. end: 分词结束
-1. quality: 权重
+1. text: 候选词内容
+1. comment: 註解
 
 属性：
 
@@ -529,8 +530,8 @@ _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
-comment | string | ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
-preedit | string | 得到当前候选词的编码
+comment | string | 註解(name_space/comment_format) ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
+preedit | string | 得到当前候选词的编码(name_space/preedit_format)
 
 方法：
 
@@ -641,7 +642,7 @@ get_selected_candidate
 
 构造方法：`Set(table)`
 1. table: 列表
-
+ex: local set_tab = Set({'a','b','c','c'}) # set_tab= {a=true,b=true, c=true}
 属性：
 
 属性名 | 类型 | 解释
@@ -675,11 +676,11 @@ get_candidate_at
 candidate_count
 empty
 
-### ReverseDb
+### ReverseDb /ReverseLookup
 
 反查
 
-构造方法：`ReverseDb(file_name)`
+构造方法：`ReverseDb(file_name)` 
 1. file_name: 反查字典文件路径。 如: `build/terra_pinyin.reverse.bin`
 
 属性：
@@ -693,7 +694,7 @@ empty
 --- | --- | --- | ---
 lookup | 
 
-### ReverseLookup
+### ReverseLookup (ver #177)
 
 构造方法：`ReverseLookup(dict_name)`
 1. dict_name: 字典名。 如: `luna_pinyin`
@@ -711,6 +712,7 @@ lookup(key) | string | string | 如：`ReverseLookup("luna_pinyin"):lookup( "百
 lookup_stems(key) | 
 
 ### Component
+調用 processor,segmentor,translator,filter 組件，可在lua script中再重組。
 
 属性：
 
@@ -721,10 +723,10 @@ lookup_stems(key) |
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-Processor | | | 如：`Component.Processor(env.engine,"","ascii_composer")`
-Segmentor
-Translator
-Filter
+Processor |engine,[schema,]name_space,prescription |Processor | 如：`Component.Processor(env.engine,"","ascii_composer")`, `Component.Processor(env.engine,Schema('cangjie5'),"",'ascii_composer)`(使用Schema: cangjie5 config)
+Segmentor |同上 | Segmentor|
+Translator|同上 | Translator | `Component.Translator(env.engine,'','table_translator')
+Filter | 同上 | Filter | `Component.Filter(env.engine,'','uniquility')`
 
 ### Notifier
 
@@ -741,11 +743,11 @@ Filter
 属性名 | 类型 | 解释
 --- | --- | ---
 
-方法：
+方法： notifier connect 
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-connect(func) | func: function |
+connect(func) | func: function | Notifier
 
 e.g.
 ```lua
