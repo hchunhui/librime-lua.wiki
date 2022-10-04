@@ -758,7 +758,7 @@ get_candidate_at
 candidate_count
 empty
 
-## Opencc
+### Opencc
 
 构造方法：`Opencc(filename)`
 1. filename: string
