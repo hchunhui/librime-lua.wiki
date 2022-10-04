@@ -105,6 +105,11 @@ function filter(input, env)
 ...
 end
 
+--- 简化形式3
+function filter(input, env, cands)
+...
+end
+
 --- 完整形式
 {
    init = function (env) ... end,
@@ -258,9 +263,9 @@ unhandled_key_notifier | KeyEventNotifier |
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
 commit | | | 上屏选中的候选词
-get_commit_text
-get_script_text
-get_preedit
+get_commit_text | | string |
+get_script_text | | string | 按音节分割
+get_preedit | | Preedit | 
 is_composing | | boolean | 是否有未上屏的编码
 has_menu | | boolean | 是否有候选词（选项菜单）
 get_selected_candidate | | Candidate | 返回选中的候选词
@@ -268,9 +273,9 @@ push_input(text) | text: string | | 插入指定的text编码字符串
 pop_input(num) | num: number | boolean | 删除num指定数量的编码字符串
 delete_input
 clear | | | 清空正在输入的编码字符串
-select
+select(index) | index: number | boolean | 选择下标候选词（下标0开始）
 confirm_current_selection
-delete_current_selection
+delete_current_selection | | boolean | 是否有候选词（this doesn't mean anything is deleted for sure） <br> <https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137>
 confirm_previous_selection
 reopen_previous_selection
 clear_previous_segment
@@ -279,9 +284,25 @@ clear_non_confirmed_composition
 refresh_non_confirmed_composition
 set_option
 get_option
-set_property
-get_property
+set_property(key, value) | key: string <br> value: string | | 可以用于存储上下文信息（可配合 `property_update_notifier` 使用）
+get_property(key) | key: string | string | 
 clear_transient_options
+
+### Preedit
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+text
+caret_pos
+sel_start
+sel_end
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
 
 ### Composition
 
@@ -326,9 +347,100 @@ if(not composition:empty()) then
 end
 ```
 
+### Segmentation
+
+在分词处理流程 Segmentor 中存储 Segment 并把其传递给 Translator 进行下一步翻译处理。
+
+作为第一个参数传入以注册的 lua_segmentor。
+
+或通过以下方法获得：
+
+```lua
+local composition = env.engine.context.composition
+local segmentation = composition:toSegmentation()
+```
+
+> librime 定义 - https://github.com/rime/librime/blob/5c36fb74ccdff8c91ac47b1c221bd7e559ae9688/src/segmentation.cc#L28
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+input | string | 活动中的原始（未preedit）输入编码
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+empty | | boolean | 是否包含 Segment
+back | | Segment | 查看添加的 Segment 
+pop_back | | Segment | 查看最近添加的 Segment，并将其从 Segmentation 中移除
+reset_length
+add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment，仅将新 Segment.tags 合并入旧 Segment.tags）
+forward 
+trim | | | 清空其中的 Segment
+has_finished_segmentation | | boolean |
+get_current_start_position | | number | 
+get_current_end_position | | number | 
+get_current_segment_length | | number | 
+get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127
+
+e.g.
+```txt
+                         | 你hao‸a
+env.engine.context.input | "nihaoa"
+Segmentation.input       | "nihao"
+get_confirmed_position   | 2
+```
+
+### Segment
+
+分词片段。触发 translator 时作为第二个参数传递给注册好的 lua_translator。
+
+或者以下方法获得: （在 filter 以外的场景使用）
+
+```lua
+local composition =  env.engine.context.composition
+if(not composition:empty()) then
+  local segment = composition:back()
+end
+```
+
+构造方法：`Segment(start_pos, end_pos)`
+1. start_pos: 开始下标
+2. end_pos: 结束下标
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+status | string | 1. `kVoid` - （默认） <br> 2. `kGuess` <br> 3. `kSelected` - 大于此状态才会被视为选中 <br> 4. `kConfirmed`
+start
+_start
+_end
+length
+tags | Set | 标签
+menu
+selected_index
+prompt | string | 输入编码旁的提示字符串 <br> ![image](https://user-images.githubusercontent.com/18041500/190980054-7e944f5f-a381-4c73-ad6a-254a00c09e44.png)
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+clear
+close
+reopen
+has_tag
+get_candidate_at(index) | index: number 下标0开始 | Candidate | 
+get_selected_candidate | | Candidate | 
+
 ### Schema
 
 方案。可以通过 `env.engine.schema` 获得。
+
+构造方法：`Schema(schema_id)`
+1. schema_id: string
 
 属性：
 
@@ -371,13 +483,13 @@ get_string(conf_path) | conf_path: string |  string | 根据配置路径 conf_pa
 set_bool
 set_int
 set_double
-set_string
+set_string(path, str) | path: string <br> str: string | 
 get_item
-set_item
+set_item(path, item) | path: string <br> item: ConfigItem | 
 get_value
 get_list(conf_path) | conf_path: string | ConfigList | 不存在或不为 ConfigList 时返回 nil
 get_map(conf_path) | conf_path: string | ConfigMap | 不存在或不为 ConfigMap 时返回 nil
-set_value
+set_value(path, value) | path: string <br> value: ConfigValue | 
 set_list
 set_map
 get_list_size
@@ -428,6 +540,11 @@ empty
 resize
 
 ### ConfigValue
+
+继承 ConfigItem
+
+构造方法：`ConfigValue(str)`
+1. str: 值（可通过 get_string 获得）
 
 属性：
 
@@ -511,7 +628,7 @@ toKeyEvent
 
 ### Candidate
 
-候选词
+（简单的）候选词。（选中后不会更新用户字典）
 
 构造方法：`Candidate(type, start, end, text, comment)`
 1. type: 标识
@@ -524,29 +641,31 @@ toKeyEvent
 
 属性名 | 类型 | 解释
 --- | --- | ---
-type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. ...
+type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. "completion": 编码未完整。see <https://github.com/rime/librime/blob/69d5c3291745faa184d7c020ce4b394d41744efd/src/rime/gear/table_translator.cc#L77> <br> 6...
 start | number |
 _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _start=2
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
 comment | string | 註解(name_space/comment_format) ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
-preedit | string | 得到当前候选词的编码(name_space/preedit_format)
+preedit | string | 得到当前候选词的编码（一般空格分开圆音，如："ni hao"）(name_space/preedit_format)
 
 方法：
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_dynamic_type | | string | 1. "Phrase": Phrase <br> 2. "Simple": SimpleCandidate <br> 3. "Shadow": ShadowCandidate <br> 4. "Uniquified": UniquifiedCandidate <br> 5. "Other"
-get_genuine
-get_genuines
+get_dynamic_type | | string | 1. "Phrase": Phrase <br> 2. "Simple": SimpleCandidate （即 Candidate）<br> 3. "Shadow": ShadowCandidate <br> 4. "Uniquified": UniquifiedCandidate <br> 5. "Other"
+get_genuine | | Candidate | 
+get_genuines | | table: `<number, Candidate>` | 
 to_shadow_candidate
 to_uniquified_candidate
 append
 
-### SimpleCandidate
+### UniquifiedCandidate
 
 ### ShadowCandidate
+
+衍生扩展词
 
 <https://github.com/hchunhui/librime-lua/pull/162>
 
@@ -559,90 +678,53 @@ ShadowCandidate(cand,type,text,comment)類似 simplifier 的作法
 1. comment
 1. inherit_comment: （可选）
 
+### Phrase
+
+候选词。（选择后会更新相应的用户字典）
+
+构造方法：`Phrase(memory, type, start, end, entry)`
+1. memory: Memory
+1. type: string
+1. start: number
+1. end: number
+1. entry: DictEntry
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+language
+type
+start
+_start
+_end
+quality
+text
+comment
+preedit
+weight
+code
+entry
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+toCandidate
+
 ### UniquifiedCandidate
 
 <https://github.com/hchunhui/librime-lua/pull/162>
 
 UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
 
-### Segmentation
-
-在分词处理流程 Segmentor 中存储 Segment 并把其传递给 Translator 进行下一步翻译处理。
-
-作为第一个参数传入以注册的 lua_segmentor。
-
-> librime 定义 - https://github.com/rime/librime/blob/5c36fb74ccdff8c91ac47b1c221bd7e559ae9688/src/segmentation.cc#L28
-
-属性：
-
-属性名 | 类型 | 解释
---- | --- | ---
-input | string | 活动中的原始（未preedit）输入编码
-
-方法：
-
-方法名 | 参数 | 返回值 | 解释
---- | --- | --- | ---
-empty | | boolean | 是否包含 Segment
-back | | Segment | 查看添加的 Segment 
-pop_back | | Segment | 查看最近添加的 Segment，并将其从 Segmentation 中移除
-reset_length
-add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment，仅将新 Segment.tags 合并入旧 Segment.tags）
-forward 
-trim | | | 清空其中的 Segment
-has_finished_segmentation | | boolean |
-get_current_start_position | | number | 
-get_current_end_position | | number | 
-get_current_segment_length | | number | 
-get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127
-
-e.g.
-```txt
-                         | 你hao‸a
-env.engine.context.input | "nihaoa"
-Segmentation.input       | "nihao"
-get_confirmed_position   | 2
-```
-
-
-### Segment
-
-分词片段。触发 translator 时作为第二个参数传递给注册好的 lua_translator。
-
-构造方法：`Segment(start_pos, end_pos)`
-1. start_pos: 开始下标
-2. end_pos: 结束下标
-
-属性：
-
-属性名 | 类型 | 解释
---- | --- | ---
-status | string | 1. `kVoid` - （默认） <br> 2. `kGuess` <br> 3. `kSelected` - 大于此状态才会被视为选中 <br> 4. `kConfirmed`
-start
-_start
-_end
-length
-tags | Set | 标签
-menu
-selected_index
-prompt | string | 输入编码旁的提示字符串 <br> ![image](https://user-images.githubusercontent.com/18041500/190980054-7e944f5f-a381-4c73-ad6a-254a00c09e44.png)
-
-方法：
-
-方法名 | 参数 | 返回值 | 解释
---- | --- | --- | ---
-clear
-close
-reopen
-has_tag
-get_candidate_at
-get_selected_candidate
-
 ### Set
 
 构造方法：`Set(table)`
 1. table: 列表
+
 ex: local set_tab = Set({'a','b','c','c'}) # set_tab= {a=true,b=true, c=true}
+
 属性：
 
 属性名 | 类型 | 解释
@@ -676,12 +758,33 @@ get_candidate_at
 candidate_count
 empty
 
+## Opencc
+
+构造方法：`Opencc(filename)`
+1. filename: string
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+convert
+
 ### ReverseDb /ReverseLookup
 
 反查
 
 构造方法：`ReverseDb(file_name)` 
 1. file_name: 反查字典文件路径。 如: `build/terra_pinyin.reverse.bin`
+
+e.g.
+```lua
+local pyrdb = ReverseDb("build/terra_pinyin.reverse.bin")
+```
 
 属性：
 
@@ -708,10 +811,160 @@ lookup |
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-lookup(key) | string | string | 如：`ReverseLookup("luna_pinyin"):lookup( "百" ) == "bai bo"`
-lookup_stems(key) | 
+lookup(key) | key: string | string | 如：`ReverseLookup("luna_pinyin"):lookup( "百" ) == "bai bo"`
+lookup_stems | 
+
+### CommitEntry
+
+继承 DictEntry
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+get
+
+### DictEntry
+
+构造方法：`DictEntry()`
+
+>librime 定义：https://github.com/rime/librime/blob/ae848c47adbe0411d4b7b9538e4a1aae45352c31/include/rime/impl/vocabulary.h#L33
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+text | string | 词
+comment | string | 剩下的编码，如：preedit "h", text "好", comment"~ao"
+preedit | string | 
+weight | number | 
+commit_count | number | 
+custom_code | string | 词编码（根据特定规则拆分，以" "（空格）连接，如：拼音中以音节拆分）
+remaining_code_length | number | （预测的结果中）未输入的编码
+code | Code
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+
+### Code
+
+构造方法：`Code()`
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+push(inputCode) | rime::SyllableId <br> （librime中定义的类型） | 
+print | | string | 
+
+### Memory
+
+提供来操作 dict（字典、固态字典、静态字典）和 user_dict（用户字典、动态字典）的接口
+
+构造方法：`Memory(engine, schema, name_space)`
+1. engine: Engine
+1. schema: Schema
+1. name_space: string （可选，默认为空）
+
+e.g.
+
+```lua
+env.mem = Memory(env.engine,env.engine.schema)  --  ns= "translator"
+-- env.mem = Memory(env.engine,env.engine.schema, env.name_space )  
+-- env.mem = Memory(env.engine,Schema("cangjie5") ) --  ns= "translator-
+-- env.mem = Memory(env.engine,Schema("cangjie5"), "translator") 
+```
+
+构造流程：https://github.com/rime/librime/blob/3451fd1eb0129c1c44a08c6620b7956922144850/src/gear/memory.cc#L51
+1. 加载 schema 中指定的字典（dictionary）<br>
+（包括："`{name_space}/dictionary`"、"`{name_space}/prism`"、"`{name_space}/packs`"）
+1. 加在 schema 中指定的用户字典（user_dict）<br>
+（前提：`{name_space}/enable_user_dict` 为 true）<br>
+（包括："`{name_space}/user_dict`" 或 "`{name_space}/dictionary`"）<br>
+（后缀："`*.userdb.txt`"）
+1. 添加通知事件监听（commit_notifier、delete_notifier、unhandled_key_notifier）
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+dict_lookup(input, predictive, limit) | input: string <br> predictive: boolean <br> limit: number | boolean 是否有结果查询 | 
+user_lookup(input, predictive) | input: string <br> predictive: boolean |
+memorize(callback) | callback: function <br> （回调参数：CommitEntry） | 当用户字典候选词被选中时触发回调。
+decode(code) | code: Code | table: `<number, string>` | 
+iter_dict | |  | 配合 `for ... end` 获得 DictEntry
+iter_user | |  | 配合 `for ... end` 获得 DictEntry
+update_userdict(entry, commits, prefix) | entry: DictEntry <br> commits: number <br> prefix: string | boolean | 
+
+使用案例：https://github.com/hchunhui/librime-lua/blob/67ef681a9fd03262c49cc7f850cc92fc791b1e85/sample/lua/expand_translator.lua#L32
+
+e.g. 
+```lua
+-- 遍历
+
+local input = "hello"
+local mem = Memory(env.engine,env.engine.schema) 
+mem:dict_lookup(input, true, 100)
+-- 遍历字典
+for entry in mem:iter_dict() do
+ print(entry.text)
+end
+
+mem:user_lookup(input, true)
+-- 遍历用户字典
+for entry in mem:iter_user() do
+ print(entry.text)
+end
+```
+
+``````lua
+-- 监听 & 更新
+
+env.mem = Memory(env.engine, env.engine.schema) 
+env.mem:memorize(function(commit) 
+  for i,dictentry in ipairs(commit:get()) do
+    log.info(dictentry.text .. " " .. dictentry.weight .. " " .. dictentry.comment .. "")
+    -- memory:update_userdict(dictentry,0,"") -- do nothing to userdict
+    -- memory:update_userdict(dictentry,1,"") -- update entry to userdict
+    -- memory:update_userdict(dictentry,-1,"") -- delete entry to userdict
+    --[[
+      用户字典形式如：
+      ```txt
+      # Rime user dictionary
+      #@/db_name	luna_pinyin.userdb
+      #@/db_type	userdb
+      #@/rime_version	1.5.3
+      #@/tick	693
+      #@/user_id	aaaaaaaa-bbbb-4c62-b0b0-ccccccccccc
+      wang shang 	网上	c=1 d=0.442639 t=693
+      wang shi zhi duo shao 	往事知多少	c=1 d=0.913931 t=693
+      wang xia 	往下	c=1 d=0.794534 t=693
+      wei 	未	c=1 d=0.955997 t=693
+      ```
+    --]]
+  end
+end
+``````
 
 ### Component
+
 調用 processor,segmentor,translator,filter 組件，可在lua script中再重組。
 
 属性：
