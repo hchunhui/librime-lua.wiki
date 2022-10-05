@@ -36,6 +36,57 @@ engine:
 
 在本项目的 `sample` 目录下，还有更多的例子。配合其中的注释并稍加修改，就可以满足大部分的日常需求。
 
+### 模块化
+到目前为止，我们的代码完全集中在 `rime.lua` 中。本节说明 librime-lua 对模块化的支持。模块化是指把脚本分门别类，放到独立的文件中，避免各自的修改互相干扰，也方便把自己的作品分享给他人使用。仍然以 `date_translator` 为例。
+
+#### 分离脚本内容
+首先需要把原来写在 `rime.lua` 的脚本搬运到独立的文件中。删掉 `rime.lua` 原有的内容后，在 RIME 的用户目录下新建一个 `lua` 目录，在 `lua` 下再建立一个 `date_translator.lua` 文件，录入以下内容：
+
+```lua
+local function translator(input, seg)
+   if (input == "date") then
+      --- Candidate(type, start, end, text, comment)
+      yield(Candidate("date", seg.start, seg._end, os.date("%Y年%m月%d日"), " 日期"))
+   end
+end
+
+return translator
+```
+
+可以看到主要内容与之前一致，但有两点不同：
+- 使用 `local`。lua 脚本的变量作用域默认是全局的。如果不同模块的变量或函数正好用了相同的名字，就会导致互相干扰，出现难以排查的问题。因此，尽量使用 `local` 把变量作用域限制在局部。
+- 新增 `return`。librime-lua 是借助 lua 的 require 机制实现模块加载。引用模块时，整个文件被当作一个函数执行，返回模块内容。在这里返回的是一个 translator 组件。
+
+#### 引用模块
+我们已经建立了一个名叫 `date_translator` 的模块。接下来是引用。
+
+##### 旧版 librime-lua
+如果使用的是较旧的 librime-lua，仍然需要在 `rime.lua` 内输入以下内容：
+
+```lua
+date_translator = require("date_translator")
+```
+
+前一个 `date_translator` 是全局变量名，后一个是模块名。librime-lua 将 RIME 的用户目录和 RIME 共享目录下的 `lua` 目录加入了模块搜索路径，因此本句的意义是搜索 `date_translator` 模块，并将返回的组件绑定到同名的全局变量上。这样就可以在输入方案配置文件中使用了，方法与之前一致。
+
+##### 新版 librime-lua
+如果使用的是最新的 librime-lua，则可以进一步避免修改 `rime.lua`，达到真正的模块化。
+
+方法是将输入方案配置文件中直接写入以下内容：
+
+```
+engine:
+  ...
+  translators:
+    - lua_translator@*date_translator
+  ...
+```
+
+与之前的区别是第一个 `@` 之后多了一个 `*`。这个星号表示后面的名字是模块名而不是全局变量名。当遇到星号时，librime-lua 会在内部先使用 require 机制加载模块，然后将其返回值作为 RIME 组件加载到输入法框架中。
+
+#### 配方补丁
+以上我们实现了 lua 脚本的模块化。但为引用组件，仍需修改输入配方。为使对配方文件修改的模块化，请见[RIME配方补丁](https://github.com/rime/home/wiki/Configuration#%E8%A3%9C%E9%9D%AA)。
+
 ## 编程接口
 本节详细介绍编程接口。需注意随着项目的开发，以下文档可能是不完整或过时的，敬请各位参与贡献文档。
 
