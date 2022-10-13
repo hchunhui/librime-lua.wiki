@@ -692,13 +692,13 @@ toKeyEvent
 
 属性名 | 类型 | 解释
 --- | --- | ---
-type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. "completion": 编码未完整。see <https://github.com/rime/librime/blob/69d5c3291745faa184d7c020ce4b394d41744efd/src/rime/gear/table_translator.cc#L77> <br> 6...
+type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. "completion": 编码未完整。see [https://github.com/rime/librime/.../src/rime/gear/table_translator.cc#L77](https://github.com/rime/librime/blob/69d5c3291745faa184d7c020ce4b394d41744efd/src/rime/gear/table_translator.cc#L77) <br> 6...
 start | number |
 _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _start=2
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
-comment | string | 註解(name_space/comment_format) ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
+comment | string | 註解(name_space/comment_format) <br> ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
 preedit | string | 得到当前候选词的编码（一般空格分开圆音，如："ni hao"）(name_space/preedit_format)
 
 方法：
