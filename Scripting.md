@@ -326,7 +326,7 @@ delete_input
 clear | | | 清空正在输入的编码字符串
 select(index) | index: number | boolean | 选择下标候选词（下标0开始）
 confirm_current_selection
-delete_current_selection | | boolean | 是否有候选词（this doesn't mean anything is deleted for sure） <br> <https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137>
+delete_current_selection | | boolean | 是否有候选词（this doesn't mean anything is deleted for sure） <br> [https://github.com/rime/librime/.../src/context.cc#L125-L137](https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137)
 confirm_previous_selection
 reopen_previous_selection
 clear_previous_segment
@@ -434,7 +434,7 @@ has_finished_segmentation | | boolean |
 get_current_start_position | | number | 
 get_current_end_position | | number | 
 get_current_segment_length | | number | 
-get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127
+get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> [https://github.com/rime/librime/.../src/segmentation.cc#L127](https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127)
 
 e.g.
 ```txt
@@ -890,13 +890,13 @@ get
 
 属性名 | 类型 | 解释
 --- | --- | ---
-text | string | 词
-comment | string | 剩下的编码，如：preedit "h", text "好", comment"~ao"
-preedit | string | 
-weight | number | 
-commit_count | number | 
-custom_code | string | 词编码（根据特定规则拆分，以" "（空格）连接，如：拼音中以音节拆分）
-remaining_code_length | number | （预测的结果中）未输入的编码
+text | string | 词，如：“好”
+comment | string | 剩下的编码，如：preedit "h", text "好", comment "~ao"
+preedit | string | 如：“h”
+weight | number | 如：“-13.998352335763”
+commit_count | number | 如：“2”
+custom_code | string | 词编码（根据特定规则拆分，以" "（空格）连接，如：拼音中以音节拆分），如：“hao”、“ni hao”
+remaining_code_length | number | （预测的结果中）未输入的编码，如：preedit "h", text "好", comment "~ao"， remaining_code_length “2”
 code | Code
 
 方法：
