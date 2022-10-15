@@ -1014,6 +1014,39 @@ env.mem:memorize(function(commit)
 end
 ``````
 
+### Projection
+
+可以用于处理 candidate 的 comment 的转换
+
+构造：`Projection()`
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+load(rules) | rules: ConfigList | - | 加载转换规则
+apply(str) | str: string | string | 转换字符串
+
+使用参考： <https://github.com/hchunhui/librime-lua/pull/102>
+
+```lua
+local config=env.engine.schema.config
+-- load ConfigList  form  path
+local proedit_fmt_list = conifg:get_list("translastor/preedit_format")
+-- create Projection obj
+local p1=Projection()
+-- load convert rules
+p1:load(proedit_fmt_list)
+-- convert string
+local str_raw = "abcdefg"
+local str_preedit = p1:apply(str)
+```
+
 ### Component
 
 調用 processor,segmentor,translator,filter 組件，可在lua script中再重組。
