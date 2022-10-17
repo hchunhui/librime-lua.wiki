@@ -15,7 +15,7 @@ Usage
 ===
 1. Create `PATH_TO_RIME_USER_DATA_DIR/rime.lua`:
 
-    ```
+    ```lua
     function date_translator(input, seg)
        if (input == "date") then
           --- Candidate(type, start, end, text, comment)
@@ -44,7 +44,7 @@ Usage
 
 2. Reference Lua functions in your schema:
 
-    ```
+    ```yaml
     engine:
       ...
       translators:
