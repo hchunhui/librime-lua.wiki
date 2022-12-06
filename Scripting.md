@@ -553,7 +553,7 @@ get_list_size
 --- | --- | --- 
 size | number | 
 type | string | 如：“kMap”
-element |  
+element |  | 轉換成ConfigItem
 
 方法：
 
@@ -575,7 +575,7 @@ keys | | table |
 --- | --- | --- 
 size | number |
 type | string | 如：“kList”
-element |  
+element |  |轉換成ConfigItem
 
 方法：
 
@@ -603,7 +603,7 @@ resize
 --- | --- | --- 
 value | string | 
 type | string | 如：“kScalar”
-element
+element| |轉換成ConfigItem
 
 方法：
 
@@ -1050,6 +1050,7 @@ local str_preedit = p1:apply(str)
 ### Component
 
 調用 processor,segmentor,translator,filter 組件，可在lua script中再重組。
+參考範例: [librime-lua/sample/lua/component_test.lua](https://github.com/hchunhui/librime-lua/tree/master/sample/lua/component_test.lua)
 
 属性：
 
@@ -1064,6 +1065,62 @@ Processor |engine,[schema,]name_space,prescription |Processor | 如：`Component
 Segmentor |同上 | Segmentor|
 Translator|同上 | Translator | `Component.Translator(env.engine,'','table_translator')
 Filter | 同上 | Filter | `Component.Filter(env.engine,'','uniquility')`
+
+### Processor
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+name_space|string|取出instance name_space #212
+
+方法:
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+process_key_event|KeyEvent|0-2| 0:kReject 1:kAccepted 2:Noop,[參考engine.cc](https://github.com/rime/librime/blob/9086de3dd802d20f1366b3080c16e2eedede0584/src/rime/engine.cc#L107-L111)
+
+### Segmentator
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+name_space|string|取出instance name_space #212
+
+方法:
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+proceed|Segmentation|bool| [參考engine.cc](https://github.com/rime/librime/blob/9086de3dd802d20f1366b3080c16e2eedede0584/src/rime/engine.cc#L168)
+
+### Translator
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+name_space|string|取出instance name_space #212
+
+方法:
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+query|string: input, segmet|Translation [參考engine.cc](https://github.com/rime/librime/blob/9086de3dd802d20f1366b3080c16e2eedede0584/src/rime/engine.cc#L189-L218)
+
+### Filter
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+name_space|string|取出instance name_space #212
+
+方法:
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+apply|translation,cands|Translation|[參考engine.cc](https://github.com/rime/librime/blob/9086de3dd802d20f1366b3080c16e2eedede0584/src/rime/engine.cc#L189-L218)
 
 ### Notifier
 
@@ -1188,3 +1245,58 @@ get_distribution_name | | string | 如：“小狼毫”
 get_distribution_code_name | | string | 如：“Weasel”
 get_distribution_version | | string | 发布版本号
 get_user_id
+
+### CommitRecord
+
+CommitRecord : 參考 librime/src/rime/ engine.cc commit_history.h 
+  * commit_text => {type: 'raw',text: string}
+  * commit => {type: cand.type , text: cand.text} 
+  * reject => {type: 'thru', text: ascii code}
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+type| string |
+text| string |
+
+### CommitHistory
+
+engine 在 commit commit_text 會將 資料存入 commit_history, reject且屬於ascii範圍時存入ascii
+此api 除了可以取出 CommitRecord 還可以在lua中推入commit_record
+參考: librime/src/rime/gear/history_translator
+
+属性：
+
+属性名 | 类型 | 解释
+--- | --- | ---
+size| number| max_size <=20
+
+方法：
+
+方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+push|(KeyEvent),(composision,ctx.input)(cand.type,cand.text)| |推入 CommitRecord
+back| | CommitRecord|取出最後一個 CommitRecord
+to_table| | lua table of CommitRecord|轉出 lua table of CommitRecord
+iter| | | reverse_iter
+repr| | string| 格式 [type]text[type]text....
+latest_text| | string | 取出最後一個CommitRecord.text
+empty| | bool
+clear| | | size=0
+pop_back| | | 移除最後一個CommitRecord
+
+```lua
+-- 將comit cand.type == "table" 加入 translation
+local T={}
+function T.func(inp,seg,env)
+  if not seg.has_tag('histroy') then return end
+
+  for r_iter,commit_record in context.commit_history:iter() do
+    if commit_record.type=="table" then
+       yield( Candidate( commit_record.type,seg.start,seg._end,commit_record.text,"commit_history"))
+    end
+  end
+end
+return T
+```
