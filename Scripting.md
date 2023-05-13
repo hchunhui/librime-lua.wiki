@@ -774,7 +774,7 @@ UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
 构造方法：`Set(table)`
 1. table: 列表
 
-ex: local set_tab = Set({'a','b','c','c'}) # set_tab= {a=true,b=true, c=true}
+ex: `local set_tab = Set({'a','b','c','c'}) # set_tab = {a=true,b=true, c=true}`
 
 属性：
 
@@ -1249,9 +1249,9 @@ get_user_id
 ### CommitRecord
 
 CommitRecord : 參考 librime/src/rime/ engine.cc commit_history.h 
-  * commit_text => {type: 'raw',text: string}
-  * commit => {type: cand.type , text: cand.text} 
-  * reject => {type: 'thru', text: ascii code}
+* commit_text => `{type: 'raw', text: string}`
+* commit => `{type: cand.type, text: cand.text}`
+* reject => `{type: 'thru', text: ascii code}`
 
 属性：
 
