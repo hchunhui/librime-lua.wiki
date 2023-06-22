@@ -1300,3 +1300,56 @@ function T.func(inp,seg,env)
 end
 return T
 ```
+### DbAssessor 
+支援 leveldb:query(prefix_key) 
+
+methods: obj of LevelDb
+ 方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+reset| none | bool| jump to begin
+jump | prefix of key:string|bool| jump to first of prefix_key 
+iter | none | iter_func,self| 範例: for k,v in da:iter() do print(k,v) end
+
+ 
+### LevelDb ( 不可用於已開啓的userdb, 專用於 librime-lua key-value db)
+
+便於調用大型資料庫且不佔用 lua 動態記憶
+
+funcs: 新建 leveldb
+ 方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+LevelDb| dbname:string| obj of LevelDb| local db = LevelDb('ecdict') -- 
+ opendb :user_data_dir/ecdict 
+
+object:methods
+ 方法名 | 参数 | 返回值 | 解释
+--- | --- | --- | ---
+open| none| bool| 
+open_read_only| none| bool| 禁用 earse ,update
+close| none| bool|
+loaded| none| bool| 
+query| prefix of key:string|obj of DbAccessor| 查找 prefix key 
+fetch| key:string| value:string or nil| 查找 value
+update| key:string,value:string|bool|
+erase| key:string|bool|
+
+```lua
+ -- 建議加入 db_pool 可避免無法開啓已開啓DB
+ _db_pool={}
+ local function wrapLevelDb(dbname,mode)
+   _db_pool[dbname] = _db_pool[dbname] or LevelDb(dbname)
+   local db = _db_pool[dbname]
+   if db and db:loaded() then
+      if mode then
+        db:open()
+      else 
+        db:open_read_only()
+      end
+      return db
+   end
+ end
+ 
+ local db = wrapLevelDb('ecdict')
+ local da = db:query('the') -- return obj of DbAccessor
+ for k,v in da:iter() do print(k,v) end
+```
