@@ -1335,7 +1335,7 @@ erase| key:string|bool|
 
 ```lua
  -- 建議加入 db_pool 可避免無法開啓已開啓DB
- _db_pool={}
+ _db_pool= _db_pool or {}
  local function wrapLevelDb(dbname,mode)
    _db_pool[dbname] = _db_pool[dbname] or LevelDb(dbname)
    local db = _db_pool[dbname]
@@ -1349,7 +1349,8 @@ erase| key:string|bool|
    end
  end
  
- local db = wrapLevelDb('ecdict')
+ local db = wrapLevelDb('ecdict') -- open_read_only
+ -- local db = wrapLevelDb('ecdictu',true) -- open
  local da = db:query('the') -- return obj of DbAccessor
  for k,v in da:iter() do print(k,v) end
 ```
