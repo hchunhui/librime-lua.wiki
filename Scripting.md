@@ -320,8 +320,8 @@ get_preedit | | Preedit |
 is_composing | | boolean | 是否有未上屏的编码
 has_menu | | boolean | 是否有候选词（选项菜单）
 get_selected_candidate | | Candidate | 返回选中的候选词
-push_input(text) | text: string | | *W 插入指定的text编码字符串
-pop_input(num) | num: number | boolean | *W 删除num指定数量的编码字符串
+push_input(text) | text: string | | *W 在caret_pos位置插入指定的text编码字符串，caret_pos跟隨右移
+pop_input(num) | num: number | boolean | *W 在caret_pos位置往左删除num指定数量的编码字符串，caret_pos跟隨左移
 delete_input
 clear | | | *W 清空正在输入的编码字符串
 select(index) | index: number | boolean | 选择下标候选词（下标0开始）
