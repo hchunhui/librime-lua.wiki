@@ -292,15 +292,15 @@ apply_schema
 
 输入编码上下文。
 
-可通过 `env.engine.context` 获得。
+可通过 `env.engine.context` 获得。  ( *W : 觸發 Compose() )
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | --- 
 composition | Composition | 
-input | string | 正在输入的编码字符串
-caret_pos | number | 脱字符位置
+input | string | *W 正在输入的编码字符串
+caret_pos | number | *W 脱字符位置
 commit_notifier | Notifier | 
 select_notifier | Notifier | 
 update_notifier | Notifier | 
@@ -320,19 +320,19 @@ get_preedit | | Preedit |
 is_composing | | boolean | 是否有未上屏的编码
 has_menu | | boolean | 是否有候选词（选项菜单）
 get_selected_candidate | | Candidate | 返回选中的候选词
-push_input(text) | text: string | | 插入指定的text编码字符串
-pop_input(num) | num: number | boolean | 删除num指定数量的编码字符串
+push_input(text) | text: string | | *W 插入指定的text编码字符串
+pop_input(num) | num: number | boolean | *W 删除num指定数量的编码字符串
 delete_input
-clear | | | 清空正在输入的编码字符串
+clear | | | *W 清空正在输入的编码字符串
 select(index) | index: number | boolean | 选择下标候选词（下标0开始）
 confirm_current_selection
 delete_current_selection | | boolean | 是否有候选词（this doesn't mean anything is deleted for sure） <br> [https://github.com/rime/librime/.../src/context.cc#L125-L137](https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137)
 confirm_previous_selection
-reopen_previous_selection
+reopen_previous_selection *W
 clear_previous_segment
-reopen_previous_segment
+reopen_previous_segment *W
 clear_non_confirmed_composition
-refresh_non_confirmed_composition
+refresh_non_confirmed_composition *W
 set_option
 get_option
 set_property(key, value) | key: string <br> value: string | | 可以用于存储上下文信息（可配合 `property_update_notifier` 使用）
