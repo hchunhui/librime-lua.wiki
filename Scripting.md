@@ -1030,7 +1030,7 @@ end
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
 load(rules) | rules: ConfigList | - | 加载转换规则
-apply(str) | str: string | string | 转换字符串
+apply(str,[ret_org_str]) | str: string, ret_org_str: bool  | string | 转换字符串: 預設轉換失敗返回 空字串， ret_org_str: true 返回原字串 
 
 使用参考： <https://github.com/hchunhui/librime-lua/pull/102>
 
@@ -1141,7 +1141,7 @@ apply|translation,cands|Translation|[參考engine.cc](https://github.com/rime/li
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-connect(func) | func: function | Notifier
+connect(func[,group]) | func: function grup: int | Notifier 新增 group 依 gorup 順序通知 0,1,...connect(func) 排在最後)
 
 e.g.
 ```lua
