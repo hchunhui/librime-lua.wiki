@@ -21,7 +21,7 @@ end
 上面实现了一个叫做 `date_translator` 的函数。它的输入是 `input` 和 `seg`，分别记录了 translator 需要翻译的内容和它在输入串中的位置。这个函数会判断输入的是否是“date”。如是则生成一个内容为今天日期的候选项。候选项的构造函数是 `Candidate`。这个函数如注释所说有五个参数：类型、开始位置、结束位置、候选内容和候选注释。类型可以是任意字符串，这里用了`"date"`；开始、结束位置一般用 `seg.start` 和 `seg._end` 就可以，它表示了我们要将整个待翻译的输入串替换为候选内容；候选内容是使用 lua 的库函数生成的日期；候选注释一般会在输入候选框中以灰色展示在候选内容旁边。候选项生成以后是通过 `yield` 发出的。`yield` 在这里可以简单理解为“发送一个候选项到候选框中”。一个函数可以 `yield` 任意次，这里我们只有一个候选项所以只有一个 `yield`。
 
 ### 配置方案
-我们已经编写了输入日期的 translator，为了让它生效，需要修改输入方案的配置文件。以明月拼音为例，找到 `luna_pinyin.schema.yaml`，在 `engine/translators` 中加入一项 `lua_translator@date_translator`，如下：
+我们已经编写了输入日期的 translator。为了让它生效，需要修改输入方案的配置文件。以朙月拼音为例，找到 `luna_pinyin.schema.yaml`，在 `engine/translators` 中加入一项 `lua_translator@date_translator`，如下：
 ```
 engine:
   ...
@@ -29,7 +29,7 @@ engine:
     - lua_translator@date_translator
     ...
 ```
-这样就完成了配置。它表示从 lua 执行环境中找到名为 `date_translator` 的全局实例，将它作为一种 translator 安装到引擎之中。其他类型的组件配置类推，分别叫做 `lua_processor` `lua_segmentor` `lua_filter`。
+这样就完成了配置。它表示从 lua 执行环境中找到名为 `date_translator` 的全局实例，将它作为一种 translator 安装到引擎之中。其他类型的组件配置类推，分别叫做 `lua_processor`、`lua_segmentor`、`lua_filter`。
 
 ### 重新部署
 以上完成了所有开发和配置。点击“重新部署”，输入"date"，就可以看到候选框中出现了今天的日期。
@@ -99,7 +99,7 @@ engine:
     - lua_translator@lua_object_name@name_space
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `name_space` 当出现时是 translator 名字，与 RIME 组件配置中出现的 `@` 意义一致。
+其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 translator 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
 
 `lua_object_name` 所指对象有多种形式：
 
@@ -141,7 +141,7 @@ engine:
     - lua_filter@lua_object_name@name_space
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `name_space` 当出现时是 filter 名字，与 RIME 组件配置中出现的 `@` 意义一致。
+其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 filter 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
 
 `lua_object_name` 所指对象有多种形式：
 
@@ -173,7 +173,7 @@ end
 
 简化形式是 lua function，此函数即为 filter 的工作函数。无返回值。可以通过 `yield` 发送 `Candidate` 对象。
 参数：
-- `input`：`Translation` 对象，为待过滤的 `Candidate` 流。
+- `input`：`Translation` 对象，为待过滤的 `Candidate` 流。注意：此 `input` 并非 Rime 源代码中的 `(raw) input`
 - `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
 
 完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_filter` 构造与析构时调用。`tags_match` 出现时覆盖 filter 的 `TagsMatch` 方法。
@@ -188,7 +188,7 @@ engine:
     - lua_processor@lua_object_name@name_space
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `name_space` 当出现时是 processor 名字，与 RIME 组件配置中出现的 `@` 意义一致。
+其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 processor 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
 
 `lua_object_name` 所指对象有多种形式：
 
@@ -213,12 +213,12 @@ end
 ```
 
 简化形式是 lua function，此函数即为 processor 的工作函数。返回值为整数：
-- 0 表示 `kRejected` 字符上屏，结束 processors 流程
-- 1 表示 `kAccepted` 字符不上屏，结束 processors 流程
-- 2 表示 `kNoop` 字符不上屏，交给下一个 processor
+- 0 表示 `kRejected`，声称本组件和其他组件都不响应该输入事件，立刻结束 processors 流程，交还由系统按默认方式响应（ASCII字符上屏、方向翻页等功能键作用于客户程序或系统全局……）。注意：如果 processor 已响应该输入事件但返回 `kRejected`，一次按键会接连生效两次。
+- 1 表示 `kAccepted`，声称本函数已响应该输入事件，结束 processors 流程，之后的组件和系统都不得响应该输入事件。注意：如果 processor 未响应该输入事件但返回 `kAccepted`，相当于禁用这个按键
+- 2 表示 `kNoop`，声称本函数不响应该输入事件，交给接下来的 processors 决定。注意：如果 processor 已响应该输入事件但返回 `kNoop`，一次按键可能会接连生效多次。如果所有 processors 都返回`kNoop`，则交还由系统按默认方式响应。
 
 参数：
-- `key_event`：`KeyEvent` 对象，为待处理的按键。
+- `key_event`：`KeyEvent` 对象，为待处理的按键（包括带修饰符的组合键）。
 - `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
 
 完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_processor` 构造与析构时调用。
@@ -233,7 +233,7 @@ engine:
     - lua_segmentor@lua_object_name@name_space
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `name_space` 当出现时是 segmentor 名字，与 RIME 组件配置中出现的 `@` 意义一致。
+其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 segmentor 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
 
 `lua_object_name` 所指对象有多种形式：
 
@@ -300,7 +300,7 @@ apply_schema
 --- | --- | --- 
 composition | Composition | 
 input | string | *W 正在输入的编码字符串
-caret_pos | number | *W 脱字符位置
+caret_pos | number | *W 脱字符`‸`位置（以raw input中的ASCII字符数量标记）
 commit_notifier | Notifier | 
 select_notifier | Notifier | 
 update_notifier | Notifier | 
@@ -317,16 +317,16 @@ commit | | | 上屏选中的候选词
 get_commit_text | | string |
 get_script_text | | string | 按音节分割
 get_preedit | | Preedit | 
-is_composing | | boolean | 是否有未上屏的编码
+is_composing | | boolean | 是否正在输入（输入字符串非空或候选词菜单非空）
 has_menu | | boolean | 是否有候选词（选项菜单）
 get_selected_candidate | | Candidate | 返回选中的候选词
 push_input(text) | text: string | | *W 在caret_pos位置插入指定的text编码字符串，caret_pos跟隨右移
 pop_input(num) | num: number | boolean | *W 在caret_pos位置往左删除num指定数量的编码字符串，caret_pos跟隨左移
 delete_input
-clear | | | *W 清空正在输入的编码字符串
-select(index) | index: number | boolean | 选择下标候选词（下标0开始）
-confirm_current_selection
-delete_current_selection | | boolean | 是否有候选词（this doesn't mean anything is deleted for sure） <br> [https://github.com/rime/librime/.../src/context.cc#L125-L137](https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137)
+clear | | | *W 清空正在输入的编码字符串及候选词
+select(index) | index: number | boolean | 选择第index个候选词（序号从0开始）
+confirm_current_selection | | 确认选择当前高亮选择的候选词（默认为第0个）
+delete_current_selection | | boolean | 删除当前高亮选择的候选词（自造词组从词典中删除；固有词则删除用户输入词频）（returning true doesn't mean anything is deleted for sure） <br> [https://github.com/rime/librime/.../src/context.cc#L125-L137](https://github.com/rime/librime/blob/fbe492eefccfcadf04cf72512d8548f3ff778bf4/src/context.cc#L125-L137)
 confirm_previous_selection
 reopen_previous_selection *W
 clear_previous_segment
@@ -357,7 +357,7 @@ sel_end
 
 ### Composition
 
-上下文组成的“作品”。（通过此对象，可间接获得“菜单menu”、“候选词candidate”、“片段segment”相关信息）
+用户编写的“作品”。（通过此对象，可间接获得“菜单menu”、“候选词candidate”、“片段segment”相关信息）
 
 可通过 `env.engine.context.composition` 获得。
 
@@ -370,12 +370,12 @@ sel_end
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-empty | | boolean | 是否有候选词（是否有menu）
-back | | Segment | 获得 Segment 对象
-pop_back
-push_back
+empty | | boolean | 尚未开始编写（无输入字符串、无候选词）
+back | | Segment | 获得队尾（input字符串最右侧）的 Segment 对象
+pop_back | | | 去掉队尾的 Segment 对象
+push_back | | | 在队尾添加一个 Segment对象
 has_finished_composition
-get_prompt | | string | 获得 Segment 的 prompt 字符串（prompt 为活动编码左边的字符串提示）
+get_prompt | | string | 获得队尾的 Segment 的 prompt 字符串（prompt 为显示在 caret 右侧的提示，比如菜单、预览输入结果等）
 toSegmentation
 
 
@@ -384,10 +384,10 @@ e.g.
 local composition = env.engine.context.composition
 
 if(not composition:empty()) then
-  -- 获得 Segment 对象
+  -- 获得队尾的 Segment 对象
   local segment = composition:back()
 
-  -- 获得选中的候选词下标
+  -- 获得选中的候选词序号
   local selected_candidate_index = segment.selected_index
 
   -- 获取 Menu 对象
@@ -423,18 +423,18 @@ input | string | 活动中的原始（未preedit）输入编码
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-empty | | boolean | 是否包含 Segment
-back | | Segment | 查看添加的 Segment 
-pop_back | | Segment | 查看最近添加的 Segment，并将其从 Segmentation 中移除
+empty | | boolean | 是否包含 Segment 或 Menu
+back | | Segment | 队尾（对应input最右侧的输入字符）的 Segment 
+pop_back | | Segment | 移除队列最后的 Segment
 reset_length
-add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment，仅将新 Segment.tags 合并入旧 Segment.tags）
+add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment 且起始位置相同，会取较长的Segment 并且合并 Segment.tags）
 forward 
-trim | | | 清空其中的 Segment
+trim | | | 摘除队列最末位的0长度 Segment （0长度 Segment 用于语句流输入法中标记已确认`kConfirmed`但未上屏的 Segment 结束，用于开启一个新的 Segment）
 has_finished_segmentation | | boolean |
 get_current_start_position | | number | 
 get_current_end_position | | number | 
 get_current_segment_length | | number | 
-get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 "kSelected" 以上的 Segment 的 _end 来判断 confirmed_position） <br> [https://github.com/rime/librime/.../src/segmentation.cc#L127](https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127)
+get_confirmed_position | | number | 属性 input 中已经确认（处理完）的长度 <br> （通过判断 status 为 `kSelected` 或 `kConfirmed` 的 Segment 的 _end 来判断 confirmed_position） <br> [https://github.com/rime/librime/.../src/segmentation.cc#L127](https://github.com/rime/librime/blob/cea389e6eb5e90f5cd5b9ca1c6aae7a035756405/src/segmentation.cc#L127)
 
 e.g.
 ```txt
@@ -451,15 +451,15 @@ get_confirmed_position   | 2
 或者以下方法获得: （在 filter 以外的场景使用）
 
 ```lua
-local composition =  env.engine.context.composition
+local composition = env.engine.context.composition
 if(not composition:empty()) then
   local segment = composition:back()
 end
 ```
 
 构造方法：`Segment(start_pos, end_pos)`
-1. start_pos: 开始下标
-2. end_pos: 结束下标
+1. start_pos: 首码在输入字符串中的位置
+2. end_pos: 尾码在输入字符串中的位置
 
 属性：
 
@@ -473,7 +473,7 @@ length
 tags | Set | 标签
 menu
 selected_index
-prompt | string | 输入编码旁的提示字符串 <br> ![image](https://user-images.githubusercontent.com/18041500/190980054-7e944f5f-a381-4c73-ad6a-254a00c09e44.png)
+prompt | string | 输入编码以右的提示字符串 <br> ![image](https://user-images.githubusercontent.com/18041500/190980054-7e944f5f-a381-4c73-ad6a-254a00c09e44.png)
 
 方法：
 
@@ -483,7 +483,7 @@ clear
 close
 reopen
 has_tag
-get_candidate_at(index) | index: number 下标0开始 | Candidate | 
+get_candidate_at(index) | index: number 序号0开始 | Candidate | 
 get_selected_candidate | | Candidate | 
 
 ### Schema
@@ -500,8 +500,8 @@ get_selected_candidate | | Candidate |
 schema_id | string | 方案编号
 schema_name | string | 方案名称
 config | Config | 方案配置
-page_size | number | 每页候选词数
-select_keys | 
+page_size | number | 每页最大候选词数
+select_keys | | 选词按键（不一定是数字键，视输入方案而定）
 
 方法：
 
@@ -609,7 +609,7 @@ element| |轉換成ConfigItem
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_bool
+get_bool | | | `bool`是`int`子集，所以也可以用`get_int`来取得`bool`值
 get_int
 get_double
 set_bool
@@ -639,30 +639,34 @@ get_map | | | 当 type == "kMap" 时使用
 
 按键事件对象。
 
-> 当按键被按下、释放（release）、保持时均会产生按键事件（KeyEvent），触发 processor，此时 KeyEvent 会被作为第一个参数传递给已注册的 lua_processor。
+> 当一般按键被按下、修饰键被按下或释放时均会产生按键事件（KeyEvent），触发 processor，此时 KeyEvent 会被作为第一个参数传递给已注册的 lua_processor。
+* 一般按键按下时：生成该按键的keycode，此时保持按下状态的所有修饰键（Ctrl、Alt、Shift等）以bitwise OR形式储存于modifier中
+* 修饰键被按下时：生成该修饰键的keycode，此时保持按下状态的所有修饰键（包括新近按下的这个修饰键）以bitwise OR形式储存于modifier中
+* 修饰键被释放时：生成该修饰符的keycode，此时仍保持按下状态的所有修饰键外加一个通用的 `kRelease` 以bitwise OR形式储存于modifier中。
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | ---
-keycode | number | 按键值
-modifier | | 
+keycode | number | 按键值，除ASCII字符外按键值与字符codepoint并不相等
+modifier | | 当前处于按下状态的修饰键或提示有修饰键刚刚被抬起的`kRelease`
 
 方法：
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-shift | | boolean | 触发事件时，是否被按压
-ctrl | | boolean | 触发事件时，是否被按压
-alt | | boolean | 触发事件时，是否被按压
+shift | | boolean | 触发事件时，shift是否被按下
+ctrl | | boolean | 触发事件时，ctrl是否被按下
+alt | | boolean | 触发事件时，alt/option是否被按下
 caps <br> （CapsLk） | | boolean |
-super | | boolean |
-release | | boolean | 当事件为“release”时为 true，否则为 false
-repr <br> （representation） | | string | 当非 release 时，为按键字符，如：“1”、“a”、“space”、“Shift_L” <br> 当 release 时，为Releas+按键字符，如：“Release+space”
+super | | boolean | 触发事件时，win/command是否被按下
+release | | boolean | 是否因为修饰键被抬起`release`而触发事件
+repr <br> （representation） | | string | 修饰键（含release）＋按键名（若没有按键名，则显示4位或6位十六进制X11按键码位 ≠ Unicode）
 eq(key) <br> （equal） | key: KeyEvent | boolean | 两个 KeyEvent 是否“相等”
 lt(key) <br> （less than） | key: KeyEvent | boolean | 对象小于参数时为 true
 
 ### KeySequence
+> 形如`{按键1}{修饰键2+按键2}`的一串按键、组合键序列。一对花括号内的为一组组合键；序列有先后顺序
 
 属性：
 
@@ -677,50 +681,46 @@ parse
 repr
 toKeyEvent
 
-### Candidate
+### Candidate 候选词
 
-（简单的）候选词。（选中后不会更新用户字典）
+`Candidate` 缺省为 `SimpleCandidate`（选中后不会更新用户字典）
 
 构造方法：`Candidate(type, start, end, text, comment)`
-1. type: 标识
+1. type: 来源和类别标记
 1. start: 分词开始
 1. end: 分词结束
 1. text: 候选词内容
-1. comment: 註解
+1. comment: 注释
 
 属性：
 
 属性名 | 类型 | 解释
 --- | --- | ---
-type | string | 候选词来源标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. "completion": 编码未完整。see [https://github.com/rime/librime/.../src/rime/gear/table_translator.cc#L77](https://github.com/rime/librime/blob/69d5c3291745faa184d7c020ce4b394d41744efd/src/rime/gear/table_translator.cc#L77) <br> 6...
+type | string | 候选词来源和类别标记，如：“user_phrase”、“phrase”、“punct”、“simplified” <br> 1. "user_phrase": 用户字典（随用户输入而更新） <br> 2. "phrase" <br> 3. "punct": 来源有两 "engine/segmentors/punct_segmentor" 或 "symbols:/patch/recognizer/patterns/punct" <br> 4. "simplified" <br> 5. "completion": 编码未完整。see [https://github.com/rime/librime/.../src/rime/gear/table_translator.cc#L77](https://github.com/rime/librime/blob/69d5c3291745faa184d7c020ce4b394d41744efd/src/rime/gear/table_translator.cc#L77) <br> 6...
 start | number |
 _start | number | 编码开始位置，如：“好” 在 “ni hao” 中的 _start=2
 _end | number | 编码结束位置，如：“好” 在 “ni hao” 中的 _end=5
 quality | number | 结果展示排名权重
 text | string | 候选词内容
 comment | string | 註解(name_space/comment_format) <br> ![image](https://user-images.githubusercontent.com/18041500/191151929-6d45e410-ccf8-4676-8146-c64bb3f4393e.png)
-preedit | string | 得到当前候选词的编码（一般空格分开圆音，如："ni hao"）(name_space/preedit_format)
+preedit | string | 得到当前候选词预处理后的输入编码（如形码映射字根、音码分音节加变音符，如："ni hao"）(name_space/preedit_format)
 
 方法：
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-get_dynamic_type | | string | 1. "Phrase": Phrase <br> 2. "Simple": SimpleCandidate （即 Candidate）<br> 3. "Shadow": ShadowCandidate <br> 4. "Uniquified": UniquifiedCandidate <br> 5. "Other"
+get_dynamic_type | | string | 1. "Phrase": Phrase <br> 2. "Simple": SimpleCandidate <br> 3. "Shadow": ShadowCandidate <br> 4. "Uniquified": UniquifiedCandidate <br> 5. "Other"
 get_genuine | | Candidate | 
 get_genuines | | table: `<number, Candidate>` | 
 to_shadow_candidate
 to_uniquified_candidate
 append
 
-### UniquifiedCandidate
-
-### ShadowCandidate
-
-衍生扩展词
+### ShadowCandidate 衍生扩展词
 
 <https://github.com/hchunhui/librime-lua/pull/162>
 
-ShadowCandidate(cand,type,text,comment)類似 simplifier 的作法
+`ShadowCandidate`（典型地，simplifier 繁简转换产生的新候选词皆为`ShadowCandidate`）
 
 构造方法：`ShadowCandidate(cand, type, text, comment, inherit_comment)`
 1. cand
@@ -729,9 +729,9 @@ ShadowCandidate(cand,type,text,comment)類似 simplifier 的作法
 1. comment
 1. inherit_comment: （可选）
 
-### Phrase
+### Phrase 词组
 
-候选词。（选择后会更新相应的用户字典）
+`Phrase`（选择后会更新相应的用户字典）
 
 构造方法：`Phrase(memory, type, start, end, entry)`
 1. memory: Memory
@@ -763,11 +763,11 @@ entry
 --- | --- | --- | ---
 toCandidate
 
-### UniquifiedCandidate
+### UniquifiedCandidate 去重合并候选词
 
 <https://github.com/hchunhui/librime-lua/pull/162>
 
-UniqifiedCandidate(cand,type,text,comment) 類似 uniqifier 的作法
+`UniqifiedCandidate(cand, type, text, comment)` （典型地，uniqifier 合并重复候选词之后形成的唯一候选词即为`UniqifiedCandidate`）
 
 ### Set
 
@@ -825,7 +825,7 @@ empty
 --- | --- | --- | ---
 convert
 
-### ReverseDb /ReverseLookup
+### ReverseDb / ReverseLookup
 
 反查
 
@@ -862,7 +862,7 @@ lookup |
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-lookup(key) | key: string | string | 如：`ReverseLookup("luna_pinyin"):lookup( "百" ) == "bai bo"`
+lookup(key) | key: string | string | 如：`ReverseLookup("luna_pinyin"):lookup("百") == "bai bo"`
 lookup_stems | 
 
 ### CommitEntry
@@ -926,26 +926,26 @@ print | | string |
 
 构造方法：`Memory(engine, schema, name_space)`
 1. engine: Engine
-1. schema: Schema
-1. name_space: string （可选，默认为空）
+2. schema: Schema
+3. name_space: string （可选，默认为空）
 
 e.g.
 
 ```lua
-env.mem = Memory(env.engine,env.engine.schema)  --  ns= "translator"
--- env.mem = Memory(env.engine,env.engine.schema, env.name_space )  
--- env.mem = Memory(env.engine,Schema("cangjie5") ) --  ns= "translator-
--- env.mem = Memory(env.engine,Schema("cangjie5"), "translator") 
+env.mem = Memory(env.engine, env.engine.schema)  --  ns = "translator"
+-- env.mem = Memory(env.engine, env.engine.schema, env.name_space)  
+-- env.mem = Memory(env.engine, Schema("cangjie5")) --  ns = "translator-
+-- env.mem = Memory(env.engine, Schema("cangjie5"), "translator") 
 ```
 
 构造流程：https://github.com/rime/librime/blob/3451fd1eb0129c1c44a08c6620b7956922144850/src/gear/memory.cc#L51
 1. 加载 schema 中指定的字典（dictionary）<br>
 （包括："`{name_space}/dictionary`"、"`{name_space}/prism`"、"`{name_space}/packs`"）
-1. 加在 schema 中指定的用户字典（user_dict）<br>
+2. 加在 schema 中指定的用户字典（user_dict）<br>
 （前提：`{name_space}/enable_user_dict` 为 true）<br>
 （包括："`{name_space}/user_dict`" 或 "`{name_space}/dictionary`"）<br>
 （后缀："`*.userdb.txt`"）
-1. 添加通知事件监听（commit_notifier、delete_notifier、unhandled_key_notifier）
+3. 添加通知事件监听（commit_notifier、delete_notifier、unhandled_key_notifier）
 
 属性：
 
@@ -971,7 +971,7 @@ e.g.
 -- 遍历
 
 local input = "hello"
-local mem = Memory(env.engine,env.engine.schema) 
+local mem = Memory(env.engine, env.engine.schema) 
 mem:dict_lookup(input, true, 100)
 -- 遍历字典
 for entry in mem:iter_dict() do
@@ -992,9 +992,9 @@ env.mem = Memory(env.engine, env.engine.schema)
 env.mem:memorize(function(commit) 
   for i,dictentry in ipairs(commit:get()) do
     log.info(dictentry.text .. " " .. dictentry.weight .. " " .. dictentry.comment .. "")
-    -- memory:update_userdict(dictentry,0,"") -- do nothing to userdict
-    -- memory:update_userdict(dictentry,1,"") -- update entry to userdict
-    -- memory:update_userdict(dictentry,-1,"") -- delete entry to userdict
+    -- memory:update_userdict(dictentry, 0, "") -- do nothing to userdict
+    -- memory:update_userdict(dictentry, 1, "") -- update entry to userdict
+    -- memory:update_userdict(dictentry, -1, "") -- delete entry to userdict
     --[[
       用户字典形式如：
       ```txt
@@ -1035,11 +1035,11 @@ apply(str,[ret_org_str]) | str: string, ret_org_str: bool  | string | 转换字�
 使用参考： <https://github.com/hchunhui/librime-lua/pull/102>
 
 ```lua
-local config=env.engine.schema.config
--- load ConfigList  form  path
+local config = env.engine.schema.config
+-- load ConfigList form path
 local proedit_fmt_list = conifg:get_list("translastor/preedit_format")
 -- create Projection obj
-local p1=Projection()
+local p1 = Projection()
 -- load convert rules
 p1:load(proedit_fmt_list)
 -- convert string
@@ -1049,7 +1049,7 @@ local str_preedit = p1:apply(str)
 
 ### Component
 
-調用 processor,segmentor,translator,filter 組件，可在lua script中再重組。
+調用 processor, segmentor, translator, filter 組件，可在lua script中再重組。
 參考範例: [librime-lua/sample/lua/component_test.lua](https://github.com/hchunhui/librime-lua/tree/master/sample/lua/component_test.lua)
 
 属性：
@@ -1061,10 +1061,10 @@ local str_preedit = p1:apply(str)
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-Processor |engine,[schema,]name_space,prescription |Processor | 如：`Component.Processor(env.engine,"","ascii_composer")`, `Component.Processor(env.engine,Schema('cangjie5'),"",'ascii_composer)`(使用Schema: cangjie5 config)
+Processor |engine, [schema, ]name_space, prescription |Processor | 如：`Component.Processor(env.engine, "", "ascii_composer")`, `Component.Processor(env.engine, Schema('cangjie5'), "", 'ascii_composer)`(使用Schema: cangjie5 config)
 Segmentor |同上 | Segmentor|
-Translator|同上 | Translator | `Component.Translator(env.engine,'','table_translator')
-Filter | 同上 | Filter | `Component.Filter(env.engine,'','uniquility')`
+Translator|同上 | Translator | `Component.Translator(env.engine, '', 'table_translator')
+Filter | 同上 | Filter | `Component.Filter(env.engine, '', 'uniquility')`
 
 ### Processor
 
@@ -1276,7 +1276,7 @@ size| number| max_size <=20
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-push|(KeyEvent),(composision,ctx.input)(cand.type,cand.text)| |推入 CommitRecord
+push|(KeyEvent), (composition, ctx.input) (cand.type, cand.text)| |推入 CommitRecord
 back| | CommitRecord|取出最後一個 CommitRecord
 to_table| | lua table of CommitRecord|轉出 lua table of CommitRecord
 iter| | | reverse_iter
@@ -1289,12 +1289,12 @@ pop_back| | | 移除最後一個CommitRecord
 ```lua
 -- 將comit cand.type == "table" 加入 translation
 local T={}
-function T.func(inp,seg,env)
+function T.func(inp, seg, env)
   if not seg.has_tag('histroy') then return end
 
-  for r_iter,commit_record in context.commit_history:iter() do
-    if commit_record.type=="table" then
-       yield( Candidate( commit_record.type,seg.start,seg._end,commit_record.text,"commit_history"))
+  for r_iter, commit_record in context.commit_history:iter() do
+    if commit_record.type == "table" then
+       yield(Candidate(commit_record.type, seg.start, seg._end, commit_record.text, "commit_history"))
     end
   end
 end
@@ -1308,7 +1308,7 @@ methods: obj of LevelDb
 --- | --- | --- | ---
 reset| none | bool| jump to begin
 jump | prefix of key:string|bool| jump to first of prefix_key 
-iter | none | iter_func,self| 範例: for k,v in da:iter() do print(k,v) end
+iter | none | iter_func,self| 範例: for k, v in da:iter() do print(k, v) end
 
  
 ### LevelDb ( 不可用於已開啓的userdb, 專用於 librime-lua key-value db)
@@ -1336,7 +1336,7 @@ erase| key:string|bool|
 ```lua
  -- 建議加入 db_pool 可避免無法開啓已開啓DB
  _db_pool= _db_pool or {}
- local function wrapLevelDb(dbname,mode)
+ local function wrapLevelDb(dbname, mode)
    _db_pool[dbname] = _db_pool[dbname] or LevelDb(dbname)
    local db = _db_pool[dbname]
    if db and not db:loaded() then
@@ -1350,7 +1350,7 @@ erase| key:string|bool|
  end
  
  local db = wrapLevelDb('ecdict') -- open_read_only
- -- local db = wrapLevelDb('ecdictu',true) -- open
+ -- local db = wrapLevelDb('ecdictu', true) -- open
  local da = db:query('the') -- return obj of DbAccessor
- for k,v in da:iter() do print(k,v) end
+ for k, v in da:iter() do print(k, v) end
 ```
