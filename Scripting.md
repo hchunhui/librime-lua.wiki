@@ -22,7 +22,7 @@ end
 
 ### 配置方案
 我们已经编写了输入日期的 translator。为了让它生效，需要修改输入方案的配置文件。以朙月拼音为例，找到 `luna_pinyin.schema.yaml`，在 `engine/translators` 中加入一项 `lua_translator@date_translator`，如下：
-```
+```yaml
 engine:
   ...
   translators:
@@ -35,14 +35,14 @@ engine:
 librime-lua 己支援自動載入及路逕指定功能，不需要在rime.lua中載入全域環境中。
 
 1. 模式1 手動載入，須要在rime.lua 中全局變量中設定 date_tran( ex: date_tran = require("module") , 等同 _G['date_tran'] = require("module") )
-```
+```yaml
 engine:
   translators:
      - lua_tranlator@date_tran
 ```
 
 2. 模式2 自動載入，在 module name 前方加入 "*", lua_xxxxx@*module_name[@namespace]
-```
+```yaml
 engine:
   translators: 
     - lua_translator@*date_tran # require("date_tran") name_space "*date_tran"
