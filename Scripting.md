@@ -54,7 +54,7 @@ engine:
  
 ```
 3. 模式3 自動載入且使用模組群中的 submodule，此範例是調用lua module 中subtable 其中一個模組 
-```
+```yaml
 engine:
    translators:
        - lua_translator@*module_name*subtable1*subtable2*tran@name_space
