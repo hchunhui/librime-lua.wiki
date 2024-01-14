@@ -31,6 +31,37 @@ engine:
 ```
 这样就完成了配置。它表示从 lua 执行环境中找到名为 `date_translator` 的全局实例，将它作为一种 translator 安装到引擎之中。其他类型的组件配置类推，分别叫做 `lua_processor`、`lua_segmentor`、`lua_filter`。
 
+### 配方模式
+librime-lua 己支援自動載入及路逕指定功能，不需要在rime.lua中載入全域環境中。
+```
+engine:
+  processors:
+     lua_tranlator@date_tran # rime.lua 須要載入全域變數 date_tran
+                             # date_tran = require("module") 
+                             # 等同 _G['date_tran'] = require("module")
+
+     lua_translator@*date_tran # 自動載入 date_tran name_space "*date_tran" (如有需要可以在script中將env.name_space 字串修正）
+     lua_translator@*date.tran@date # require("date.tran") namespace: date
+     lua_translator@*date/tron@date # require("date/tran") namespace: date
+ 
+     lua_translator@*date_tran@date #或者是再加上@date ,使用name_space:  "date" 覆蓋 "*date_tran" 
+     lua_translator@*module_name*subtable1*subtable2*tran[@target] # 
+     # 此範例是調用lua module 中subtable 其中一個模組 , 
+     # env.name_space = "*module_name*subtable1*subtable2*tran", 建議還是再加上 @name_space 
+     # mudule_name.lua
+     # return { 
+     #     subtable1= {
+     #         subtable2 = {
+     #            tran = { func = function(inp,seg,env) ...end },
+     #            proc = { init = function(env) ...end, func=function(key,env)...end},
+     #            filter= function(inp,env) ... end
+     #         },
+     #         subtable21 = {.....},                            
+     #      }
+     #      subtable2= { ....}
+     
+```
+
 ### 重新部署
 以上完成了所有开发和配置。点击“重新部署”，输入"date"，就可以看到候选框中出现了今天的日期。
 
