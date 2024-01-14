@@ -41,7 +41,7 @@ engine:
      - lua_tranlator@date_tran
 ```
 
-2. 模式2 自動載入，在 module name 前方加入 "*", lua_xxxxx@*module_name[@namespace]
+2. 模式2 自動載入，在 module name 前方加入 "*", lua_xxxxx@*module_name[@namespace] (版本：#189 on Sep 24, 2022)
 ```yaml
 engine:
   translators: 
@@ -53,7 +53,7 @@ engine:
     - lua_translator@*date/subdir/tran@date # require("date/subdir/tran") namespace: "date"
  
 ```
-3. 模式3 自動載入且使用模組群中的 submodule，此範例是調用lua module 中subtable 其中一個模組 
+3. 模式3 自動載入且使用模組群中的 submodule，此範例是調用lua module 中subtable 其中一個模組, (版本： #257 on Sep 17, 2023) 
 ```yaml
 engine:
    translators:
