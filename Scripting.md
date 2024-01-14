@@ -33,32 +33,48 @@ engine:
 
 ### 配方模式
 librime-lua 己支援自動載入及路逕指定功能，不需要在rime.lua中載入全域環境中。
+
+1. 模式1 手動載入，須要在rime.lua 中全局變量中設定 date_tran( ex: date_tran = require("module") , 等同 _G['date_tran'] = require("module") )
 ```
 engine:
-  processors:
-     lua_tranlator@date_tran # rime.lua 須要載入全域變數 date_tran
-                             # date_tran = require("module") 
-                             # 等同 _G['date_tran'] = require("module")
+  translators:
+     - lua_tranlator@date_tran
+```
 
-     lua_translator@*date_tran # 自動載入 date_tran name_space "*date_tran" (如有需要可以在script中將env.name_space 字串修正）
-     lua_translator@*date.tran@date # require("date.tran") namespace: date
-     lua_translator@*date/tron@date # require("date/tran") namespace: date
+2. 模式2 自動載入，在 module name 前方加入 "*", lua_xxxxx@*module_name[@namespace]
+```
+engine:
+  translators: 
+    - lua_translator@*date_tran # require("date_tran") name_space "*date_tran"
+    - lua_translator@*date_tran@date # require("date_tran") namespace "date"
+
+    - lua_translator@*date.tran@date # require("date.tran") namespace: "date"
+    - lua_translator@*date/tran@date # require("date/tran") namespace: "date"
+    - lua_translator@*date/subdir/tran@date # require("date/subdir/tran") namespace: "date"
  
-     lua_translator@*date_tran@date #或者是再加上@date ,使用name_space:  "date" 覆蓋 "*date_tran" 
-     lua_translator@*module_name*subtable1*subtable2*tran[@target] # 
-     # 此範例是調用lua module 中subtable 其中一個模組 , 
-     # env.name_space = "*module_name*subtable1*subtable2*tran", 建議還是再加上 @name_space 
-     # mudule_name.lua
-     # return { 
-     #     subtable1= {
-     #         subtable2 = {
-     #            tran = { func = function(inp,seg,env) ...end },
-     #            proc = { init = function(env) ...end, func=function(key,env)...end},
-     #            filter= function(inp,env) ... end
-     #         },
-     #         subtable21 = {.....},                            
-     #      }
-     #      subtable2= { ....}
+```
+3. 模式3 自動載入且使用模組群中的 submodule，此範例是調用lua module 中subtable 其中一個模組 
+```
+engine:
+   translators:
+       - lua_translator@*module_name*subtable1*subtable2*tran@name_space
+   processors:
+       - lua_translator@*module_name*subtable1*subtable2*proc@name_space
+``` 
+```lua
+-- module_name.lua
+return {
+  subtable1= {
+     subtable2 = {
+        tran = { func = function(inp,seg,env) ...end },
+        proc = { init = function(env) ...end,
+                 func=function(key,env)...end },
+        filter= function(inp,env) ... end,
+     },
+  },
+  subtable21 = {.....},                            
+  subtable2= { ....},
+}
      
 ```
 
