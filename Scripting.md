@@ -473,11 +473,11 @@ input | string | 活动中的原始（未preedit）输入编码
 empty | | boolean | 是否包含 Segment 或 Menu
 back | | Segment | 队尾（对应input最右侧的输入字符）的 Segment 
 pop_back | | Segment | 移除队列最后的 Segment
-reset_length
+reset_length| size_t | | 保留 n 個 Segment
 add_segment(seg) | seg: Segment | | 添加 Segment <br>（librime v1.7.3：如果已包含 Segment 且起始位置相同，会取较长的Segment 并且合并 Segment.tags）
-forward 
+forward | | boolean | 新增 一個 kVoid 的 Segment(start_pos = 前一個 end_pos , end_pos = start_pos)
 trim | | | 摘除队列最末位的0长度 Segment （0长度 Segment 用于语句流输入法中标记已确认`kConfirmed`但未上屏的 Segment 结束，用于开启一个新的 Segment）
-has_finished_segmentation | | boolean |
+has_finished_segmentation | | boolean | 
 get_current_start_position | | number | 
 get_current_end_position | | number | 
 get_current_segment_length | | number | 
