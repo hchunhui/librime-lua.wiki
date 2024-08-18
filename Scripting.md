@@ -762,6 +762,7 @@ get_genuines | | table: `<number, Candidate>` |
 to_shadow_candidate
 to_uniquified_candidate
 append
+to_phrase | | Phrase | 可能为 nil
 
 ### ShadowCandidate 衍生扩展词
 
