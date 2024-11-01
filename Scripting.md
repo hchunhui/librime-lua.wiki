@@ -972,10 +972,13 @@ print | | string |
 
 提供来操作 dict（字典、固态字典、静态字典）和 user_dict（用户字典、动态字典）的接口
 
+
 构造方法：`Memory(engine, schema, name_space)`
 1. engine: Engine
 2. schema: Schema
 3. name_space: string （可选，默认为空）
+
+* **Memory 字典中有userdb 須要在function fini(env) 中執行 env.mem:disconnect() 關閉userdb 避免記憶泄露**
 
 e.g.
 
@@ -1072,7 +1075,7 @@ end
 
 属性名 | 类型 | 解释
 --- | --- | ---
-
+Projection([ConfigList| string of table])
 方法：
 
 方法名 | 参数 | 返回值 | 解释
@@ -1093,6 +1096,12 @@ p1:load(proedit_fmt_list)
 -- convert string
 local str_raw = "abcdefg"
 local str_preedit = p1:apply(str)
+
+-- new example
+  local p2 = Projection(config:get_list('translator/preedit_format'))
+  local p3 = Projection({'xlit/abc/ABC/', 'xlit/ABC/xyz/'})
+   p3:apply(str,[true]) 
+
 ```
 
 ### Component
