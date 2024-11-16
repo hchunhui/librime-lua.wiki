@@ -1198,14 +1198,20 @@ apply|translation,cands|Translation|[參考engine.cc](https://github.com/rime/li
 
 方法名 | 参数 | 返回值 | 解释
 --- | --- | --- | ---
-connect(func[,group]) | func: function grup: int | Notifier 新增 group 依 gorup 順序通知 0,1,...connect(func) 排在最後)
+connect(func[,group]) | func: function grup: int | Notifier 新增 group 依 gorup 順序通知 0,1,...connect(func) 排在最後)|**使用 notifier 時必須在解構時 disconnect()** 
+
 
 e.g.
 ```lua
 -- ctx: Context
-env.engine.context.commit_notifier:connect(function(ctx)
+function init(env)
+  env.notifier = env.engine.context.commit_notifier:connect(function(ctx)
   -- your code ...
 end)
+end
+function fini(env)
+   env.notifier:disconnect()
+end
 ```
 
 ### OptionUpdateNotifier
