@@ -2,84 +2,49 @@
 
 librime-lua 是 RIME 输入法引擎的一个插件，它为用户提供了使用 lua 脚本语言扩展输入法的能力。通过 lua，您可以实现单纯使用配置文件难以做到的，灵活多样的功能，比如输入任意动态短语（日期时间、大写数字、计算器……）、自由重排/过滤候选词，甚至云输入等。本文将介绍本项目的配置和编程方法。
 
-要理解本项目的工作原理，需先了解 RIME 功能组件的基本概念与工作流程，见[RIME文档](https://github.com/rime/home/wiki/RimeWithSchemata#%E8%BC%B8%E5%85%A5%E6%B3%95%E5%BC%95%E6%93%8E%E8%88%87%E5%8A%9F%E8%83%BD%E7%B5%84%E4%BB%B6)。简而言之，librime-lua 提供了 processor、segmentor、translator 和 filter 这四个功能组件的开发接口。下面首先通过一个例子来说明完整的流程，然后再详细介绍各个组件的编程接口。
+要理解本项目的工作原理，需先了解 RIME 功能组件的基本概念与工作流程，见[RIME文档](https://rimeinn.github.io/rime/schema-design.html#详解输入方案)。简而言之，librime-lua 提供了 processor、segmentor、translator 和 filter 这四个功能组件的开发接口。下面首先通过一个例子来说明完整的流程，然后再详细介绍各个组件的编程接口。
 
 ## 例子：输入今天的日期
 我们通过“输入今天的日期”这个例子，来说明开发定制的流程。一共分三步：编写代码、配置方案、重新部署。
 
 ### 编写代码
-输入日期，需要用到 translator。我们希望在输入“date”之后，在输入法候选框中得到今天日期。我们在 RIME 的用户目录下新建一个 `rime.lua` 文件，这是整个 lua 脚本的总入口。在文件中录入以下内容：
+我们希望在输入 "date" 之后，在输入法候选框中得到今天日期。为此，我们需要一个能产生今天日期的 translator。我们在 RIME 的用户目录下新建一个 `rime.lua` 文件，这是整个 lua 脚本的总入口。在文件中录入以下内容：
+
 ```lua
-function date_translator(input, seg)
+-- rime.lua
+function date_translator(input, segment)
    if (input == "date") then
       --- Candidate(type, start, end, text, comment)
-      yield(Candidate("date", seg.start, seg._end, os.date("%Y年%m月%d日"), " 日期"))
+      yield(Candidate("date", segment.start, segment._end, os.date("%Y年%m月%d日"), " 日期"))
    end
 end
 ```
 
-上面实现了一个叫做 `date_translator` 的函数。它的输入是 `input` 和 `seg`，分别记录了 translator 需要翻译的内容和它在输入串中的位置。这个函数会判断输入的是否是“date”。如是则生成一个内容为今天日期的候选项。候选项的构造函数是 `Candidate`。这个函数如注释所说有五个参数：类型、开始位置、结束位置、候选内容和候选注释。类型可以是任意字符串，这里用了`"date"`；开始、结束位置一般用 `seg.start` 和 `seg._end` 就可以，它表示了我们要将整个待翻译的输入串替换为候选内容；候选内容是使用 lua 的库函数生成的日期；候选注释一般会在输入候选框中以灰色展示在候选内容旁边。候选项生成以后是通过 `yield` 发出的。`yield` 在这里可以简单理解为“发送一个候选项到候选框中”。一个函数可以 `yield` 任意次，这里我们只有一个候选项所以只有一个 `yield`。
+上面实现了一个叫做 `date_translator` 的函数。它的输入是 `input` 和 `segment`，分别记录了 translator 需要翻译的内容和它在输入串中的位置。这个函数会判断输入的是否是 "date"。如是则生成一个内容为今天日期的候选项。候选项的构造函数是 `Candidate`。这个函数如注释所说有五个参数：类型、开始位置、结束位置、候选内容和候选注释。
+
+- 类型可以是任意字符串，这里用了 `"date"`；
+- 开始、结束位置一般用 `segment.start` 和 `segment._end` 就可以，它表示了我们要将整个待翻译的输入串替换为候选内容；
+- 候选内容是使用 lua 的库函数生成的日期；
+- 候选注释一般会在输入候选框中以灰色展示在候选内容旁边。
+
+候选项生成以后是通过 `yield` 发出的。`yield` 在这里可以简单理解为「发送一个候选项到候选框中」。一个函数可以 `yield` 任意次，这里我们只有一个候选项所以只有一个 `yield`。
 
 ### 配置方案
 我们已经编写了输入日期的 translator。为了让它生效，需要修改输入方案的配置文件。以朙月拼音为例，找到 `luna_pinyin.schema.yaml`，在 `engine/translators` 中加入一项 `lua_translator@date_translator`，如下：
+
 ```yaml
+# luna_pinyin.schema.yaml
 engine:
   ...
   translators:
     - lua_translator@date_translator
     ...
 ```
+
 这样就完成了配置。它表示从 lua 执行环境中找到名为 `date_translator` 的全局实例，将它作为一种 translator 安装到引擎之中。其他类型的组件配置类推，分别叫做 `lua_processor`、`lua_segmentor`、`lua_filter`。
 
-### 配方模式
-librime-lua 己支援自動載入及路逕指定功能，不需要在rime.lua中載入全域環境中。
-
-1. 模式1 手動載入，須要在rime.lua 中全局變量中設定 date_tran( ex: date_tran = require("module") , 等同 _G['date_tran'] = require("module") )
-```yaml
-engine:
-  translators:
-     - lua_tranlator@date_tran
-```
-
-2. 模式2 自動載入，在 module name 前方加入 "*", lua_xxxxx@*module_name[@namespace] (版本：#189 on Sep 24, 2022)
-```yaml
-engine:
-  translators: 
-    - lua_translator@*date_tran # require("date_tran") name_space "*date_tran"
-    - lua_translator@*date_tran@date # require("date_tran") namespace "date"
-
-    - lua_translator@*date.tran@date # require("date.tran") namespace: "date"
-    - lua_translator@*date/tran@date # require("date/tran") namespace: "date"
-    - lua_translator@*date/subdir/tran@date # require("date/subdir/tran") namespace: "date"
- 
-```
-3. 模式3 自動載入且使用模組群中的 submodule，此範例是調用lua module 中subtable 其中一個模組, (版本： #257 on Sep 17, 2023) 
-```yaml
-engine:
-   translators:
-       - lua_translator@*module_name*subtable1*subtable2*tran@name_space
-   processors:
-       - lua_translator@*module_name*subtable1*subtable2*proc@name_space
-``` 
-```lua
--- module_name.lua
-return {
-  subtable1= {
-     subtable2 = {
-        tran = { func = function(inp,seg,env) ...end },
-        proc = { init = function(env) ...end,
-                 func=function(key,env)...end },
-        filter= function(inp,env) ... end,
-     },
-  },
-  subtable21 = {.....},                            
-  subtable2= { ....},
-}
-     
-```
-
 ### 重新部署
-以上完成了所有开发和配置。点击“重新部署”，输入"date"，就可以看到候选框中出现了今天的日期。
+以上完成了所有开发和配置。点击「重新部署」，输入 "date"，就可以看到候选框中出现了今天的日期。
 
 在本项目的 `sample` 目录下，还有更多的例子。配合其中的注释并稍加修改，就可以满足大部分的日常需求。
 
@@ -90,6 +55,7 @@ return {
 首先需要把原来写在 `rime.lua` 的脚本搬运到独立的文件中。删掉 `rime.lua` 原有的内容后，在 RIME 的用户目录下新建一个 `lua` 目录，在 `lua` 下再建立一个 `date_translator.lua` 文件，录入以下内容：
 
 ```lua
+-- lua/date_translator.lua
 local function translator(input, seg)
    if (input == "date") then
       --- Candidate(type, start, end, text, comment)
@@ -104,24 +70,11 @@ return translator
 - 使用 `local`。lua 脚本的变量作用域默认是全局的。如果不同模块的变量或函数正好用了相同的名字，就会导致互相干扰，出现难以排查的问题。因此，尽量使用 `local` 把变量作用域限制在局部。
 - 新增 `return`。librime-lua 是借助 lua 的 require 机制实现模块加载。引用模块时，整个文件被当作一个函数执行，返回模块内容。在这里返回的是一个 translator 组件。
 
-#### 引用模块
-我们已经建立了一个名叫 `date_translator` 的模块。接下来是引用。
+#### 配置方案直接引用模块
+我们已经建立了一个名叫 `date_translator` 的模块。我们可以在输入方案配置文件中写入以下内容来直接引用这个模块，而不是从全局的 `rime.lua` 中获取组件：
 
-##### 旧版 librime-lua
-如果使用的是较旧的 librime-lua，仍然需要在 `rime.lua` 内输入以下内容：
-
-```lua
-date_translator = require("date_translator")
-```
-
-前一个 `date_translator` 是全局变量名，后一个是模块名。librime-lua 将 RIME 的用户目录和 RIME 共享目录下的 `lua` 目录加入了模块搜索路径，因此本句的意义是搜索 `date_translator` 模块，并将返回的组件绑定到同名的全局变量上。这样就可以在输入方案配置文件中使用了，方法与之前一致。
-
-##### 新版 librime-lua
-如果使用的是最新的 librime-lua，则可以进一步避免修改 `rime.lua`，达到真正的模块化。
-
-方法是将输入方案配置文件中直接写入以下内容：
-
-```
+```yaml
+# luna_pinyin.schema.yaml
 engine:
   ...
   translators:
@@ -131,188 +84,229 @@ engine:
 
 与之前的区别是第一个 `@` 之后多了一个 `*`。这个星号表示后面的名字是模块名而不是全局变量名。当遇到星号时，librime-lua 会在内部先使用 require 机制加载模块，然后将其返回值作为 RIME 组件加载到输入法框架中。
 
-#### 配方补丁
-以上我们实现了 lua 脚本的模块化。但为引用组件，仍需修改输入配方。关于如何模块化地修改配方文件，请见[RIME配方补丁](https://github.com/rime/home/wiki/Configuration#%E8%A3%9C%E9%9D%AA)。
+#### 更多引用的方式
 
-## 编程接口
-本节详细介绍编程接口。需注意随着项目的开发，以下文档可能是不完整或过时的，敬请各位参与贡献文档。
+首先，您可以对同一个 Lua 组件加载多个实例。此时，需要用 `@namespace` 的语法标注出命名空间，以实现不同实例的不同配置：
 
-### `lua_translator`
-`lua_translator` 提供了 translator 的开发接口。它在配置文件中的配置语法有两种，分别是：
+```yaml
+engine:
+  translators: 
+    - lua_translator@*date_translator # name_space "date_translator"
+    - lua_translator@*date_translator@date # namespace "date"
 ```
+
+其次，您还可以引用位于 `lua/` 文件夹下的子文件夹中的模块，此时路径的分隔符可以用 `.`，也可以用 `/`，例如：
+
+```yaml
 engine:
   translators:
-    - lua_translator@lua_object_name
-    - lua_translator@lua_object_name@name_space
+    - lua_translator@*date.translator # lua/date/translator.lua
+    - lua_translator@*date/translator # lua/date/translator.lua
+    - lua_translator@*date/subdir/translator # lua/date/subdir/translator.lua
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 translator 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
+最后，若一个文件通过 Lua Table 的方式导出了多个组件，使用 `*` 还可以在 Table 中进一步搜索，例如
 
-`lua_object_name` 所指对象有多种形式：
-
-```lua
---- 简化形式1
-function translator(input, seg)
-...
-end
-
---- 简化形式2
-function translator(input, seg, env)
-...
-end
-
---- 完整形式
-{
-   init = function (env) ... end,
-   func = function (input, seg, env) ... end,
-   fini = function (env) ... end
-}
-
-```
-
-简化形式是 lua function，此函数即为 translator 的工作函数。无返回值。可以通过 `yield` 发送 `Candidate` 对象。
-参数：
-- `input`：字符串，为待翻译串。
-- `seg`：`Segment` 对象。
-- `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
-
-完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_translator` 构造与析构时调用。
-
-
-### `lua_filter`
-`lua_filter` 提供了 filter 的开发接口。它在配置文件中的配置语法有两种，分别是：
-```
+```yaml
 engine:
-  filters:
-    - lua_filter@lua_object_name
-    - lua_filter@lua_object_name@name_space
+  translators:
+    - lua_translator@*module_name*subtable1*subtable2*tran@name_space
+  processors:
+    - lua_translator@*module_name*subtable1*subtable2*proc@name_space
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 filter 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
-
-`lua_object_name` 所指对象有多种形式：
+对应了以下的用 Lua Table 组织起来的多个组件：
 
 ```lua
---- 简化形式1
-function filter(input)
-...
-end
-
---- 简化形式2
-function filter(input, env)
-...
-end
-
---- 简化形式3
-function filter(input, env, cands)
-...
-end
-
---- 完整形式
-{
-   init = function (env) ... end,
-   func = function (input, env) ... end,
-   fini = function (env) ... end,
-   tags_match = function (segment, env) ... end  --- 可选
+-- lua/module_name.lua
+return {
+  subtable1= {
+     subtable2 = {
+        tran = function(input,segment,env) ...end,
+        proc = function(key,env)...end,
+        filter = function(translation,env) ... end,
+     },
+  },
+  subtable21 = {.....},                            
+  subtable2= { ....},
 }
-
 ```
 
-简化形式是 lua function，此函数即为 filter 的工作函数。无返回值。可以通过 `yield` 发送 `Candidate` 对象。
-参数：
-- `input`：`Translation` 对象，为待过滤的 `Candidate` 流。注意：此 `input` 并非 Rime 源代码中的 `(raw) input`
-- `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+### 旧版 librime-lua 的使用方式
+如果使用的是较旧的 librime-lua，则配置文件不能直接载入在子目录中的 Lua 文件，在将模块分离出去之后，仍然需要在 `rime.lua` 内输入以下内容：
 
-完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_filter` 构造与析构时调用。`tags_match` 出现时覆盖 filter 的 `TagsMatch` 方法。
+```lua
+date_translator = require("date_translator")
+```
 
+前一个 `date_translator` 是全局变量名，后一个是模块名。librime-lua 将 RIME 的用户目录和 RIME 共享目录下的 `lua` 目录加入了模块搜索路径，因此本句的意义是搜索 `date_translator` 模块，并将返回的组件绑定到同名的全局变量上。这样就可以在输入方案配置文件中使用了，方法与之前一致。
+
+### 配方补丁
+以上我们实现了 lua 脚本的模块化。但为引用组件，仍需修改输入配方。关于如何模块化地修改配方文件，请见 [RIME配方补丁](https://rimeinn.github.io/rime/configuration.html)。
+
+## 编程接口
+本节详细介绍编程接口。为了简便起见，以下我们假定所实现的 Lua 组件位于 `lua/myime` 子文件夹下，即 `lua/myime/xxx.lua`，且导入时不指定相关的命名空间。您也可以使用上面介绍过的子文件夹、Lua Table 以及命名空间等方式来更灵活地组织您的脚本。
 
 ### `lua_processor`
-`lua_processor` 提供了 processor 的开发接口。它在配置文件中的配置语法有两种，分别是：
-```
+`lua_processor` 提供了 processor 的开发接口。它在配置文件的 `engine/processors` 中配置：
+
+```yaml
 engine:
   processors:
-    - lua_processor@lua_object_name
-    - lua_processor@lua_object_name@name_space
+    - lua_processor@*myime.object_name
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 processor 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
-
-`lua_object_name` 所指对象有多种形式：
+`object_name` 所指对象有多种形式：
 
 ```lua
 --- 简化形式1
-function processor(key_event)
-...
+local function processor(key_event)
+  ...
 end
 
 --- 简化形式2
-function processor(key_event, env)
-...
+local function processor(key_event, env)
+  ...
 end
 
 --- 完整形式
-{
+local processor = {
    init = function (env) ... end,
    func = function (key_event, env) ... end,
    fini = function (env) ... end
 }
-
 ```
 
 简化形式是 lua function，此函数即为 processor 的工作函数。返回值为整数：
+
 - 0 表示 `kRejected`，声称本组件和其他组件都不响应该输入事件，立刻结束 processors 流程，交还由系统按默认方式响应（ASCII字符上屏、方向翻页等功能键作用于客户程序或系统全局……）。注意：如果 processor 已响应该输入事件但返回 `kRejected`，一次按键会接连生效两次。
 - 1 表示 `kAccepted`，声称本函数已响应该输入事件，结束 processors 流程，之后的组件和系统都不得响应该输入事件。注意：如果 processor 未响应该输入事件但返回 `kAccepted`，相当于禁用这个按键
 - 2 表示 `kNoop`，声称本函数不响应该输入事件，交给接下来的 processors 决定。注意：如果 processor 已响应该输入事件但返回 `kNoop`，一次按键可能会接连生效多次。如果所有 processors 都返回`kNoop`，则交还由系统按默认方式响应。
 
 参数：
+
 - `key_event`：`KeyEvent` 对象，为待处理的按键（包括带修饰符的组合键）。
-- `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+- `env`：`Env` 对象，包括 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
 
-完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_processor` 构造与析构时调用。
-
+完整形式是 Lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_processor` 构造与析构时调用。
 
 ### `lua_segmentor`
-`lua_segmentor` 提供了 segmentor 的开发接口。它在配置文件中的配置语法有两种，分别是：
-```
+`lua_segmentor` 提供了 segmentor 的开发接口。它在配置文件的 `engine/segmentor` 中配置：
+```yaml
 engine:
   segmentors:
-    - lua_segmentor@lua_object_name
-    - lua_segmentor@lua_object_name@name_space
+    - lua_segmentor@*myime.object_name
 ```
 
-其中 `lua_object_name` 是 lua 环境中的一个全局对象，可能是一个 lua function 或者一个 lua table。后面的 `@name_space` 当出现时，`@`引导的是 segmentor 名字，与 RIME 组件配置中出现的 以`@`引导组件名 语法一致。
-
-`lua_object_name` 所指对象有多种形式：
+`object_name` 所指对象有多种形式：
 
 ```lua
 --- 简化形式1
-function segmentor(segmentation)
+local function segmentor(segmentation)
+  ...
+end
+
+--- 简化形式2
+local function segmentor(segmentation, env)
+  ...
+end
+
+--- 完整形式
+local segmentor = {
+  init = function (env) ... end,
+  func = function (segmentation, env) ... end,
+  fini = function (env) ... end
+}
+```
+
+简化形式是 lua function，此函数即为 segmentor 的工作函数。返回值为 `bool`（`true`: 交由下一个 segmentor 处理；`false`: 终止 segmentors 处理流程）。
+
+参数：
+
+- `segmentation`：`Segmentation` 对象。
+- `env`：`Env` 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+
+完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_segmentor` 构造与析构时调用。
+
+### `lua_translator`
+`lua_translator` 提供了 translator 的开发接口。它在配置文件中的配置语法有两种，分别是：
+```yaml
+engine:
+  translators:
+    - lua_translator@*myime.object_name
+```
+
+`object_name` 所指对象有多种形式：
+
+```lua
+--- 简化形式1
+local function translator(input, segment)
 ...
 end
 
 --- 简化形式2
-function segmentor(segmentation, env)
+local function translator(input, segment, env)
 ...
+end
+
+--- 完整形式
+local translator = {
+  init = function (env) ... end,
+  func = function (input, segment, env) ... end,
+  fini = function (env) ... end
+}
+```
+
+简化形式是 lua function，此函数即为 translator 的工作函数。无返回值。可以通过 `yield` 发送 `Candidate` 对象。
+
+参数：
+- `input`：字符串，为待翻译串。
+- `segment`：`Segment` 对象。
+- `env`：`Env` 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+
+完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_translator` 构造与析构时调用。
+
+### `lua_filter`
+`lua_filter` 提供了 filter 的开发接口。它在配置文件中的配置语法有两种，分别是：
+```yaml
+engine:
+  filters:
+    - lua_filter@*myime.object_name
+```
+
+`object_name` 所指对象有多种形式：
+
+```lua
+--- 简化形式1
+function filter(translation)
+  ...
+end
+
+--- 简化形式2
+function filter(translation, env)
+  ...
 end
 
 --- 完整形式
 {
    init = function (env) ... end,
-   func = function (segmentation, env) ... end,
-   fini = function (env) ... end
+   func = function (translation, env) ... end,
+   fini = function (env) ... end,
+   tags_match = function (segment, env) ... end  --- 可选
 }
-
 ```
 
-简化形式是 lua function，此函数即为 segmentor 的工作函数。返回值为bool（true: 交由下一个segmentor处理；false: 终止segmentors处理流程）。
-参数：
-- `segmentation`：`Segmentation` 对象。
-- `env`：lua table 对象。预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+简化形式是 lua function，此函数即为 filter 的工作函数。无返回值。可以通过 `yield` 发送 `Candidate` 对象。
 
-完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_segmentor` 构造与析构时调用。
+参数：
+
+- `translation`：`Translation` 对象，为待过滤的 `Candidate` 流。
+- `env`：`Env` 对象，预设 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+
+完整形式是 lua table，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_filter` 构造与析构时调用。`tags_match` 出现时覆盖 filter 的 `TagsMatch` 方法。
 
 ## 对象接口
-librime-lua 封装了 librime C++ 对象到 lua 中供脚本访问。此部分文档待整理。
+librime-lua 封装了 librime C++ 对象到 lua 中供脚本访问。需注意随着项目的开发，以下文档可能是不完整或过时的，敬请各位参与贡献文档。
 
 ### Engine
 
