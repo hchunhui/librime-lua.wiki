@@ -34,8 +34,8 @@ local my_processor = {
 
 简化形式是一个 Lua 函数，此函数执行处理器的逻辑，参数为：
 
-- `key_event`：`KeyEvent` 对象，为待处理的按键（包括带修饰符的组合键）。
-- `env`：`Env` 对象，包括 `engine` 和 `name_space` 两个成员，分别是 `Engine` 对象和前述 `name_space` 配置字符串。
+- `key_event`：[`KeyEvent` 对象](./objects#keyevent)，为待处理的按键（包括带修饰符的组合键）。
+- `env`：`Env` 对象，包括 `engine` 和 `name_space` 两个成员，分别是 [`Engine` 对象](./objects#engine)和前述 `name_space` 配置字符串。
 
 返回值为 0、1 或 2：
 
@@ -81,7 +81,7 @@ local my_segmentor = {
 
 简化形式是一个 Lua 函数，此函数执行分段器的逻辑，参数为：
 
-- `segmentation`：`Segmentation` 对象。
+- `segmentation`：[`Segmentation` 对象](./objects#segmentation)。
 - `env`：`Env` 对象，含义同前。
 
 而返回值为布尔类型：
@@ -124,10 +124,10 @@ local my_translator = {
 简化形式是一个 Lua 函数，此函数执行翻译器的逻辑，参数为：
 
 - `input`：`string` 类型的字符串，为待翻译串。
-- `segment`：`Segment` 对象。
+- `segment`：[`Segment` 对象](./objects#segment)。
 - `env`：`Env` 对象，含义同前。
 
-函数无返回值，而是通过 `yield` 发送 `Candidate` 对象或其他的候选对象。
+函数无返回值，而是通过 `yield` 发送 [`Candidate` 对象](./objects#candidate-候选词)或其他的候选对象。
 
 而完整形式是一个 Lua 表，其中 `func` 与简化形式意义相同。`init` 与 `fini` 分别在 `lua_translator` 构造与析构时调用。
 
@@ -164,7 +164,7 @@ local my_filter = {
 
 简化形式是一个 Lua function，此函数执行过滤器的逻辑，参数为
 
-- `translation`：`Translation` 对象，为待过滤的 `Candidate` 流。
+- `translation`：[`Translation` 对象](./objects)，为待过滤的 `Candidate` 流。
 - `env`：`Env` 对象，含义同前。
 
 函数无返回值，而是通过 `yield` 发送 `Candidate` 对象或其他的候选对象。
