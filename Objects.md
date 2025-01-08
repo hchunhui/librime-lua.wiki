@@ -191,6 +191,16 @@ if(not composition:empty()) then
 end
 ```
 
+segment.tags 是一個Set 支援 "* + -" 運算，可用 "*" 檢查 has_tag
+
+```lua
+--  +: Set{'a', 'b'} + Set{'b', 'c'} return Set{'a', 'b', 'c'}
+--  -: Set{'a', 'b'} - Set{'b', 'c'} return Set{'a'}
+--  *: Set{'a', 'b'} * Set{'b', 'c'} return Set{'b'}
+local tags = Set{'pinyin', 'reverse'}
+local has_tag = not (seg.tags * tags):empey() -- 交集 (a , b) * (b, c)  ==>(b)
+```
+
 构造方法：`Segment(start_pos, end_pos)`
 1. start_pos: 首码在输入字符串中的位置
 2. end_pos: 尾码在输入字符串中的位置
