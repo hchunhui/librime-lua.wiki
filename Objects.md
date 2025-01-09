@@ -675,7 +675,7 @@ print | | string |
 2. schema: Schema
 3. name_space: string （可选，默认为空）
 
-* **Memory 字典中有userdb 須要在function fini(env) 中執行 env.mem:disconnect() 關閉userdb 避免記憶泄露**
+* **Memory 字典中有userdb 須要在function fini(env) 中執行 env.mem:disconnect() 關閉 userdb 避免記憶泄露和同步(sync)報錯**
 
 e.g.
 
@@ -1071,6 +1071,14 @@ reset| none | bool| jump to begin
 jump | prefix of key:string|bool| jump to first of prefix_key 
 iter | none | iter_func,self| 範例: for k, v in da:iter() do print(k, v) end
 
+请注意， **`DbAccessor` 必须先于其引用的 `LevelDb` 对象释放，否则会导致输入法崩溃** ！ 由于目前 `DbAccessor` 没有封装析构接口，常规做法是将引用 `DbAccessor` 的变量置空，然后调用 `collectgarbage()` 来释放掉 `DbAccessor` 。
+
+```lua
+local da = db:query(code)
+da = nil
+collectgarbage() -- 确保 da 所引用的 DbAccessor 被释放
+db:close()       -- 此时关闭 db 才是安全的，否则可能造成输入法崩溃
+```
  
 ## LevelDb ( 不可用於已開啓的userdb, 專用於 librime-lua key-value db)
 
@@ -1115,3 +1123,5 @@ erase| key:string|bool|
  local da = db:query('the') -- return obj of DbAccessor
  for k, v in da:iter() do print(k, v) end
 ```
+
+请注意， **`DbAccessor` 必须先于其引用的 `LevelDb` 对象释放，否则会导致输入法崩溃** ！详见 `DbAccessor` 的说明。
