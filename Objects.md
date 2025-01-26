@@ -785,7 +785,7 @@ apply(str,[ret_org_str]) | str: string, ret_org_str: bool  | string | 转换字�
 ```lua
 local config = env.engine.schema.config
 -- load ConfigList form path
-local proedit_fmt_list = conifg:get_list("translastor/preedit_format")
+local proedit_fmt_list = conifg:get_list("translator/preedit_format")
 -- create Projection obj
 local p1 = Projection()
 -- load convert rules
