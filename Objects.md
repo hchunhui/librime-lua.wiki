@@ -107,7 +107,7 @@ sel_end
 empty | | boolean | 尚未开始编写（无输入字符串、无候选词）
 back | | Segment | 获得队尾（input字符串最右侧）的 Segment 对象
 pop_back | | | 去掉队尾的 Segment 对象
-push_back | | | 在队尾添加一个 Segment对象
+push_back(seg) | seg: Segment | | 在队尾添加一个 Segment对象
 has_finished_composition
 get_prompt | | string | 获得队尾的 Segment 的 prompt 字符串（prompt 为显示在 caret 右侧的提示，比如菜单、预览输入结果等）
 toSegmentation
